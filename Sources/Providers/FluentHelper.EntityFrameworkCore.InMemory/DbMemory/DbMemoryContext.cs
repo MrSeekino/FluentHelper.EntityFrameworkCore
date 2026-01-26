@@ -13,8 +13,8 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
         private static DbMemoryContext? Instance { get; set; }
 
         private bool _hasActiveTransaction;
-        private Dictionary<Type, IDbDataMemory> _dataMemoryDict;
-        private IDbContext _fakeContext;
+        private readonly Dictionary<Type, IDbDataMemory> _dataMemoryDict;
+        private readonly IDbContext _fakeContext;
 
         public IDbContext DbContext => _fakeContext;
 
@@ -53,12 +53,12 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
             _fakeContext.When(x => x.SaveChanges()).Do(x =>
             {
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.SaveChanges();
             });
             _fakeContext.When(x => x.SaveChangesAsync(Arg.Any<CancellationToken>())).Do(x =>
             {
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.SaveChanges();
             });
 
@@ -70,7 +70,7 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
                 _hasActiveTransaction = true;
 
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.BeginTransaction();
             });
             _fakeContext.When(x => x.BeginTransactionAsync(Arg.Any<CancellationToken>())).Do(x =>
@@ -80,7 +80,7 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
                 _hasActiveTransaction = true;
 
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.BeginTransaction();
             });
 
@@ -91,7 +91,7 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
                 _hasActiveTransaction = true;
 
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.BeginTransaction();
             });
 
@@ -102,7 +102,7 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
                 _hasActiveTransaction = false;
 
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.RollbackTransaction();
             });
             _fakeContext.When(x => x.RollbackTransactionAsync(Arg.Any<CancellationToken>())).Do(x =>
@@ -112,7 +112,7 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
                 _hasActiveTransaction = false;
 
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.RollbackTransaction();
             });
 
@@ -123,7 +123,7 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
                 _hasActiveTransaction = false;
 
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.CommitTransaction();
             });
             _fakeContext.When(x => x.CommitTransactionAsync(Arg.Any<CancellationToken>())).Do(x =>
@@ -133,7 +133,7 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
                 _hasActiveTransaction = false;
 
-                foreach (var dataMemory in _dataMemoryDict)
+                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.CommitTransaction();
             });
         }
@@ -146,8 +146,8 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
             _fakeContext.When(x => x.ExecuteOnDatabase(Arg.Any<Func<DatabaseFacade, T>>())).Throw(x => new NotSupportedException("ExecuteOnDatabase is not supported"));
             _fakeContext.When(x => x.ExecuteDelete(Arg.Any<Expression<Func<T, bool>>>())).Throw(x => new NotSupportedException("ExecuteDelete is not supported"));
             _fakeContext.When(x => x.ExecuteDeleteAsync(Arg.Any<Expression<Func<T, bool>>>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("ExecuteDeleteAsync is not supported"));
-            _fakeContext.When(x => x.ExecuteUpdate(Arg.Any<Expression<Func<T, bool>>>(), Arg.Any<Expression<Func<SetPropertyCalls<T>, SetPropertyCalls<T>>>>())).Throw(x => new NotSupportedException("ExecuteUpdate is not supported"));
-            _fakeContext.When(x => x.ExecuteUpdateAsync(Arg.Any<Expression<Func<T, bool>>>(), Arg.Any<Expression<Func<SetPropertyCalls<T>, SetPropertyCalls<T>>>>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("ExecuteUpdateAsync is not supported"));
+            _fakeContext.When(x => x.ExecuteUpdate(Arg.Any<Expression<Func<T, bool>>>(), Arg.Any<Action<UpdateSettersBuilder<T>>>())).Throw(x => new NotSupportedException("ExecuteUpdate is not supported"));
+            _fakeContext.When(x => x.ExecuteUpdateAsync(Arg.Any<Expression<Func<T, bool>>>(), Arg.Any<Action<UpdateSettersBuilder<T>>>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("ExecuteUpdateAsync is not supported"));
 
             _fakeContext.Query<T>().Returns(((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).GetAll());
             _fakeContext.QueryNoTracking<T>().Returns(((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).GetAll());

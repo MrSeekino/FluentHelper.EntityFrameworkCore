@@ -256,12 +256,12 @@ namespace FluentHelper.EntityFrameworkCore.Common
             return await GetContext().Set<T>().Where(deletePredicate).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        public int ExecuteUpdate<T>(Expression<Func<T, bool>> updatePredicate, Expression<Func<SetPropertyCalls<T>, SetPropertyCalls<T>>> updateSetPropertyCalls) where T : class
+        public int ExecuteUpdate<T>(Expression<Func<T, bool>> updatePredicate, Action<UpdateSettersBuilder<T>> updateSetPropertyCalls) where T : class
         {
             return GetContext().Set<T>().Where(updatePredicate).ExecuteUpdate(updateSetPropertyCalls);
         }
 
-        public async Task<int> ExecuteUpdateAsync<T>(Expression<Func<T, bool>> updatePredicate, Expression<Func<SetPropertyCalls<T>, SetPropertyCalls<T>>> updateSetPropertyCalls, CancellationToken cancellationToken = default) where T : class
+        public async Task<int> ExecuteUpdateAsync<T>(Expression<Func<T, bool>> updatePredicate, Action<UpdateSettersBuilder<T>> updateSetPropertyCalls, CancellationToken cancellationToken = default) where T : class
         {
             return await GetContext().Set<T>().Where(updatePredicate).ExecuteUpdateAsync(updateSetPropertyCalls, cancellationToken).ConfigureAwait(false);
         }

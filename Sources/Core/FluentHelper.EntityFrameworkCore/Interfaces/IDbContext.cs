@@ -224,18 +224,18 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="updatePredicate">The predicate to be used in update statement</param>
-        /// <param name="updateSetPropertyCalls"></param>
+        /// <param name="updateSetPropertyCalls">An action where all the properties call can be made</param>
         /// <returns></returns>
-        int ExecuteUpdate<T>(Expression<Func<T, bool>> updatePredicate, Expression<Func<SetPropertyCalls<T>, SetPropertyCalls<T>>> updateSetPropertyCalls) where T : class;
+        int ExecuteUpdate<T>(Expression<Func<T, bool>> updatePredicate, Action<UpdateSettersBuilder<T>> updateSetPropertyCalls) where T : class;
         /// <summary>
         /// Execute a raw update on the database
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="updatePredicate">The predicate to be used in update statement</param>
-        /// <param name="updateSetPropertyCalls"></param>
+        /// <param name="updateSetPropertyCalls">An action where all the properties call can be made</param>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
-        Task<int> ExecuteUpdateAsync<T>(Expression<Func<T, bool>> updatePredicate, Expression<Func<SetPropertyCalls<T>, SetPropertyCalls<T>>> updateSetPropertyCalls, CancellationToken cancellationToken = default) where T : class;
+        Task<int> ExecuteUpdateAsync<T>(Expression<Func<T, bool>> updatePredicate, Action<UpdateSettersBuilder<T>> updateSetPropertyCalls, CancellationToken cancellationToken = default) where T : class;
 
         /// <summary>
         /// Execute a raw query against the database

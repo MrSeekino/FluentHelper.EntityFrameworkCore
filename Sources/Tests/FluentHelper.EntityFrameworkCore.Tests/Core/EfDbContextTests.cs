@@ -25,12 +25,12 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_EfDbContext_IsCreatedCorrectly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-            var dbMap = Substitute.For<IDbMap>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
+            IDbMap dbMap = Substitute.For<IDbMap>();
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>() { dbMap });
-            var underlyingContext = dbContext.CreateNewContext();
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>() { dbMap });
+            DbContext underlyingContext = dbContext.CreateNewContext();
 
             Assert.That(underlyingContext, Is.Not.Null);
             Assert.That(underlyingContext.GetType(), Is.EqualTo(typeof(EfDbModel)));
@@ -40,9 +40,9 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_CreateDbContext_IsCalledCorrectly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
 
             bool funcCalled = false;
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -51,7 +51,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             ClassicAssert.True(funcCalled);
@@ -66,11 +66,11 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_CreateDbContext_WorksProperly_AfterSetAllProperties_WithLazyLoading()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
             Action<DbContextOptionsBuilder> lazyLoadingProxyBehaviour = x => x.UseLazyLoadingProxies();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbConfiguration.Returns(null);
             dbConfig.DbProvider.Returns(x => { });
             dbConfig.LogAction.Returns((x, y, z) => { });
@@ -78,7 +78,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             dbConfig.LazyLoadingProxiesBehaviour.Returns(lazyLoadingProxyBehaviour);
             dbConfig.MappingAssemblies.Returns(new List<Assembly>());
 
-            var dbMap = Substitute.For<IDbMap>();
+            IDbMap dbMap = Substitute.For<IDbMap>();
 
             bool funcCalledCorrecly = false;
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -92,8 +92,8 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return new EfDbModel(l, c, m);
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>() { dbMap }, createDbContextBehaviour);
-            var underlyingContext = dbContext.CreateNewContext();
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>() { dbMap }, createDbContextBehaviour);
+            DbContext underlyingContext = dbContext.CreateNewContext();
 
             ClassicAssert.True(funcCalledCorrecly);
             Assert.That(underlyingContext, Is.Not.Null);
@@ -104,9 +104,9 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_GetContext_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
 
             bool funcCalled = false;
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -115,9 +115,9 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(dbModel, loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(dbModel, loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
 
-            var contextGot = dbContext.GetContext();
+            DbContext contextGot = dbContext.GetContext();
 
             ClassicAssert.False(funcCalled);
 
@@ -131,13 +131,13 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_Transactions_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
 
-            var sqlDbContext = Substitute.For<DbContext>();
-            var contextTransaction = Substitute.For<IDbContextTransaction>();
+            DbContext sqlDbContext = Substitute.For<DbContext>();
+            IDbContextTransaction contextTransaction = Substitute.For<IDbContextTransaction>();
 
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
             dbFacade.CurrentTransaction.Returns((IDbContextTransaction?)null);
 
             contextTransaction.When(x => x.Commit()).Do(x =>
@@ -153,7 +153,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 dbFacade.CurrentTransaction.Returns(contextTransaction);
             });
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Database.Returns(dbFacade);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -161,7 +161,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             dbContext.BeginTransaction();
@@ -185,13 +185,13 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public async Task Verify_TransactionsAsync_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
 
-            var sqlDbContext = Substitute.For<DbContext>();
-            var contextTransaction = Substitute.For<IDbContextTransaction>();
+            DbContext sqlDbContext = Substitute.For<DbContext>();
+            IDbContextTransaction contextTransaction = Substitute.For<IDbContextTransaction>();
 
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
             dbFacade.CurrentTransaction.Returns((IDbContextTransaction?)null);
 
             contextTransaction.When(x => x.CommitAsync()).Do(x =>
@@ -207,7 +207,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 dbFacade.CurrentTransaction.Returns(contextTransaction);
             });
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Database.Returns(dbFacade);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -215,7 +215,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             await dbContext.BeginTransactionAsync();
@@ -237,125 +237,25 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         }
 
         [Test]
-        public void Verify_SavePoints_WorksProperly()
-        {
-            string savePointName = "A_SavePoint";
-
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-
-            var sqlDbContext = Substitute.For<DbContext>();
-            var contextTransaction = Substitute.For<IDbContextTransaction>();
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
-
-            contextTransaction.SupportsSavepoints.Returns(true);
-            dbFacade.CurrentTransaction.Returns(contextTransaction);
-            contextTransaction.When(x => x.Commit()).Do(x =>
-            {
-                dbFacade.CurrentTransaction.Returns((IDbContextTransaction?)null);
-            });
-
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
-            dbModel.Database.Returns(dbFacade);
-
-            Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
-            {
-                return dbModel;
-            };
-
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
-            dbContext.CreateNewContext();
-
-            dbContext.AreSavepointsSupported();
-            _ = contextTransaction.Received(1).SupportsSavepoints;
-
-            dbContext.CreateSavepoint(savePointName);
-            contextTransaction.Received(1).CreateSavepoint(savePointName);
-
-            dbContext.ReleaseSavepoint(savePointName);
-            contextTransaction.Received(1).ReleaseSavepoint(savePointName);
-
-            dbContext.RollbackToSavepoint(savePointName);
-            contextTransaction.Received(1).RollbackToSavepoint(savePointName);
-
-            dbContext.CommitTransaction();
-
-            Assert.Throws<InvalidOperationException>(() => { dbContext.AreSavepointsSupported(); });
-            Assert.Throws<InvalidOperationException>(() => { dbContext.CreateSavepoint(savePointName); });
-            Assert.Throws<InvalidOperationException>(() => { dbContext.ReleaseSavepoint(savePointName); });
-            Assert.Throws<InvalidOperationException>(() => { dbContext.RollbackToSavepoint(savePointName); });
-        }
-
-        [Test]
-        public async Task Verify_SavePointsAsync_WorksProperly()
-        {
-            string savePointName = "A_SavePoint";
-
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-
-            var sqlDbContext = Substitute.For<DbContext>();
-            var contextTransaction = Substitute.For<IDbContextTransaction>();
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
-
-            contextTransaction.SupportsSavepoints.Returns(true);
-            dbFacade.CurrentTransaction.Returns(contextTransaction);
-            contextTransaction.When(x => x.CommitAsync()).Do(x =>
-            {
-                dbFacade.CurrentTransaction.Returns((IDbContextTransaction?)null);
-            });
-
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
-            dbModel.Database.Returns(dbFacade);
-
-            Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
-            {
-                return dbModel;
-            };
-
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
-            dbContext.CreateNewContext();
-
-            dbContext.AreSavepointsSupported();
-            _ = contextTransaction.Received(1).SupportsSavepoints;
-
-            await dbContext.CreateSavepointAsync(savePointName);
-            await contextTransaction.Received(1).CreateSavepointAsync(savePointName);
-
-            await dbContext.ReleaseSavepointAsync(savePointName);
-            await contextTransaction.Received(1).ReleaseSavepointAsync(savePointName);
-
-            await dbContext.RollbackToSavepointAsync(savePointName);
-            await contextTransaction.Received(1).RollbackToSavepointAsync(savePointName);
-
-            await dbContext.CommitTransactionAsync();
-
-            Assert.Throws<InvalidOperationException>(() => dbContext.AreSavepointsSupported());
-            Assert.ThrowsAsync<InvalidOperationException>(async () => await dbContext.CreateSavepointAsync(savePointName));
-            Assert.ThrowsAsync<InvalidOperationException>(async () => await dbContext.ReleaseSavepointAsync(savePointName));
-            Assert.ThrowsAsync<InvalidOperationException>(async () => await dbContext.RollbackToSavepointAsync(savePointName));
-        }
-
-        [Test]
         public void Verify_QueriesMethods_WorksProperly()
         {
-            var testDataList = new List<TestEntity>() { new TestEntity() };
+            List<TestEntity> testDataList = new() { new() };
 
             int setCalls = 0;
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-            var queryProvider = Substitute.For<IQueryProvider>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
+            IQueryProvider queryProvider = Substitute.For<IQueryProvider>();
 
-            var dbSet = Substitute.For<DbSet<TestEntity>, IQueryable<TestEntity>>();
+            DbSet<TestEntity> dbSet = Substitute.For<DbSet<TestEntity>, IQueryable<TestEntity>>();
             ((IQueryable<TestEntity>)dbSet).Provider.Returns(queryProvider);
             ((IQueryable<TestEntity>)dbSet).Expression.Returns(Expression.Constant(testDataList.AsQueryable()));
 
-            var sqlDbContext = Substitute.For<DbContext>();
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
+            DbContext sqlDbContext = Substitute.For<DbContext>();
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
             dbFacade.CanConnect().Returns(true);
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Set<TestEntity>().Returns(dbSet);
             dbModel.Database.Returns(dbFacade);
 
@@ -364,10 +264,10 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
-            var queryable = dbContext.Query<TestEntity>();
+            IQueryable<TestEntity> queryable = dbContext.Query<TestEntity>();
             setCalls++;
 
             dbModel.Received(setCalls).Set<TestEntity>();
@@ -401,23 +301,23 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public async Task Verify_AddsMethodsAsync_WorksProperly()
         {
-            var testDataList = new List<TestEntity>() { new TestEntity() };
+            List<TestEntity> testDataList = new() { new() };
 
             int setCalls = 0;
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-            var queryProvider = Substitute.For<IQueryProvider>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
+            IQueryProvider queryProvider = Substitute.For<IQueryProvider>();
 
-            var dbSet = Substitute.For<DbSet<TestEntity>, IQueryable<TestEntity>>();
+            DbSet<TestEntity> dbSet = Substitute.For<DbSet<TestEntity>, IQueryable<TestEntity>>();
             ((IQueryable<TestEntity>)dbSet).Provider.Returns(queryProvider);
             ((IQueryable<TestEntity>)dbSet).Expression.Returns(Expression.Constant(testDataList.AsQueryable()));
 
-            var sqlDbContext = Substitute.For<DbContext>();
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
+            DbContext sqlDbContext = Substitute.For<DbContext>();
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
             dbFacade.CanConnect().Returns(true);
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Set<TestEntity>().Returns(dbSet);
             dbModel.Database.Returns(dbFacade);
 
@@ -426,7 +326,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             await dbContext.AddAsync(new TestEntity());
@@ -445,10 +345,10 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_SaveChanges_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.SaveChanges().Returns(0);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -456,7 +356,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             int result = dbContext.SaveChanges();
@@ -466,10 +366,10 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public async Task Verify_SaveChangesAsync_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.SaveChanges().Returns(0);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -477,7 +377,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             int result = await dbContext.SaveChangesAsync();
@@ -487,14 +387,14 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_ExecuteOnDatabase_WithReturn_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
 
-            var sqlDbContext = Substitute.For<DbContext>();
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
+            DbContext sqlDbContext = Substitute.For<DbContext>();
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
             dbFacade.CanConnect().Returns(true);
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Database.Returns(dbFacade);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -502,7 +402,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             bool opResult = dbContext.ExecuteOnDatabase(db => db.CanConnect());
@@ -513,19 +413,19 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_SetCommandTimeout_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-            var sqlDbContext = Substitute.For<DbContext>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
+            DbContext sqlDbContext = Substitute.For<DbContext>();
 
-            var relationalConnection = Substitute.For<IRelationalConnection>();
+            IRelationalConnection relationalConnection = Substitute.For<IRelationalConnection>();
 
-            var facadeDependencies = Substitute.For<IRelationalDatabaseFacadeDependencies>();
+            IRelationalDatabaseFacadeDependencies facadeDependencies = Substitute.For<IRelationalDatabaseFacadeDependencies>();
             facadeDependencies.RelationalConnection.Returns(relationalConnection);
 
-            var dbFacade = Substitute.For<DatabaseFacade, IDatabaseFacadeDependenciesAccessor>(sqlDbContext);
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade, IDatabaseFacadeDependenciesAccessor>(sqlDbContext);
             ((IDatabaseFacadeDependenciesAccessor)dbFacade).Dependencies.Returns(facadeDependencies);
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Database.Returns(dbFacade);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -533,7 +433,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             dbContext.SetCommandTimeout(TimeSpan.FromMinutes(10));
@@ -544,14 +444,14 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_CanConnect_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
 
-            var sqlDbContext = Substitute.For<DbContext>();
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
+            DbContext sqlDbContext = Substitute.For<DbContext>();
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
             dbFacade.CanConnect().Returns(true);
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Database.Returns(dbFacade);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -559,7 +459,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             bool opResult = dbContext.CanConnect();
@@ -570,14 +470,14 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public async Task Verify_CanConnectAsync_WorksProperly()
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
 
-            var sqlDbContext = Substitute.For<DbContext>();
-            var dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
+            DbContext sqlDbContext = Substitute.For<DbContext>();
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade>(sqlDbContext);
             dbFacade.CanConnectAsync().Returns(true);
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Database.Returns(dbFacade);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -585,7 +485,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             bool opResult = await dbContext.CanConnectAsync();
@@ -598,20 +498,20 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             string connectionString = "The_Connection_String";
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
-            var dbConfig = Substitute.For<IDbConfig>();
-            var sqlDbContext = Substitute.For<DbContext>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
+            DbContext sqlDbContext = Substitute.For<DbContext>();
 
-            var relationalConnection = Substitute.For<IRelationalConnection>();
+            IRelationalConnection relationalConnection = Substitute.For<IRelationalConnection>();
 
-            var facadeDependencies = Substitute.For<IRelationalDatabaseFacadeDependencies>();
+            IRelationalDatabaseFacadeDependencies facadeDependencies = Substitute.For<IRelationalDatabaseFacadeDependencies>();
             facadeDependencies.RelationalConnection.Returns(relationalConnection);
 
-            var dbFacade = Substitute.For<DatabaseFacade, IDatabaseFacadeDependenciesAccessor>(sqlDbContext);
+            DatabaseFacade dbFacade = Substitute.For<DatabaseFacade, IDatabaseFacadeDependenciesAccessor>(sqlDbContext);
             ((IDatabaseFacadeDependenciesAccessor)dbFacade).Dependencies.Returns(facadeDependencies);
             dbFacade.GetConnectionString().Returns(connectionString);
 
-            var dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
+            EfDbModel dbModel = Substitute.For<EfDbModel>(loggerFactory, dbConfig, new List<IDbMap>());
             dbModel.Database.Returns(dbFacade);
 
             Func<ILoggerFactory, IDbConfig, IEnumerable<IDbMap>, EfDbModel> createDbContextBehaviour = (l, c, m) =>
@@ -619,7 +519,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 return dbModel;
             };
 
-            var dbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
+            EfDbContext dbContext = new(loggerFactory, dbConfig, new List<IDbMap>(), createDbContextBehaviour);
             dbContext.CreateNewContext();
 
             var connString = dbContext.GetConnectionString();

@@ -119,68 +119,6 @@ namespace FluentHelper.EntityFrameworkCore.Common
             await GetContext().Database.CurrentTransaction!.CommitAsync(cancellationToken);
         }
 
-        public bool AreSavepointsSupported()
-        {
-            if (!IsTransactionOpen())
-                throw new InvalidOperationException("Cannot check support for savepoints when there is not active transaction");
-
-            return GetContext().Database.CurrentTransaction!.SupportsSavepoints;
-        }
-
-        public void CreateSavepoint(string savePointName)
-        {
-            if (!IsTransactionOpen())
-                throw new InvalidOperationException("An open transaction is needed to create a savepoint");
-
-            if (GetContext().Database.CurrentTransaction!.SupportsSavepoints)
-                GetContext().Database.CurrentTransaction!.CreateSavepoint(savePointName);
-        }
-
-        public async Task CreateSavepointAsync(string savePointName, CancellationToken cancellationToken = default)
-        {
-            if (!IsTransactionOpen())
-                throw new InvalidOperationException("An open transaction is needed to create a savepoint");
-
-            if (GetContext().Database.CurrentTransaction!.SupportsSavepoints)
-                await GetContext().Database.CurrentTransaction!.CreateSavepointAsync(savePointName, cancellationToken);
-        }
-
-        public void ReleaseSavepoint(string savePointName)
-        {
-            if (!IsTransactionOpen())
-                throw new InvalidOperationException("An open transaction is needed to release a savepoint");
-
-            if (GetContext().Database.CurrentTransaction!.SupportsSavepoints)
-                GetContext().Database.CurrentTransaction!.ReleaseSavepoint(savePointName);
-        }
-
-        public async Task ReleaseSavepointAsync(string savePointName, CancellationToken cancellationToken = default)
-        {
-            if (!IsTransactionOpen())
-                throw new InvalidOperationException("An open transaction is needed to release a savepoint");
-
-            if (GetContext().Database.CurrentTransaction!.SupportsSavepoints)
-                await GetContext().Database.CurrentTransaction!.ReleaseSavepointAsync(savePointName, cancellationToken);
-        }
-
-        public void RollbackToSavepoint(string savePointName)
-        {
-            if (!IsTransactionOpen())
-                throw new InvalidOperationException("An open transaction is needed to rollback to a savepoint");
-
-            if (GetContext().Database.CurrentTransaction!.SupportsSavepoints)
-                GetContext().Database.CurrentTransaction!.RollbackToSavepoint(savePointName);
-        }
-
-        public async Task RollbackToSavepointAsync(string savePointName, CancellationToken cancellationToken = default)
-        {
-            if (!IsTransactionOpen())
-                throw new InvalidOperationException("An open transaction is needed to rollback to a savepoint");
-
-            if (GetContext().Database.CurrentTransaction!.SupportsSavepoints)
-                await GetContext().Database.CurrentTransaction!.RollbackToSavepointAsync(savePointName, cancellationToken);
-        }
-
         public IQueryable<T> Query<T>() where T : class
         {
             return GetContext().Set<T>().AsQueryable();

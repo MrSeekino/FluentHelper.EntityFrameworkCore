@@ -43,14 +43,6 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
             _fakeContext.CanConnect().Returns(true);
             _fakeContext.CanConnectAsync(Arg.Any<CancellationToken>()).Returns(true);
 
-            _fakeContext.AreSavepointsSupported().Returns(false);
-            _fakeContext.When(x => x.CreateSavepoint(Arg.Any<string>())).Throw(x => new NotSupportedException("Savepoints are not supported"));
-            _fakeContext.When(x => x.CreateSavepointAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("Savepoints are not supported"));
-            _fakeContext.When(x => x.ReleaseSavepoint(Arg.Any<string>())).Throw(x => new NotSupportedException("Savepoints are not supported in DbContextMocker"));
-            _fakeContext.When(x => x.ReleaseSavepointAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("Savepoints are not supported"));
-            _fakeContext.When(x => x.RollbackToSavepoint(Arg.Any<string>())).Throw(x => new NotSupportedException("Savepoints are not supported"));
-            _fakeContext.When(x => x.RollbackToSavepointAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("Savepoints are not supported"));
-
             _fakeContext.When(x => x.SaveChanges()).Do(x =>
             {
                 foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)

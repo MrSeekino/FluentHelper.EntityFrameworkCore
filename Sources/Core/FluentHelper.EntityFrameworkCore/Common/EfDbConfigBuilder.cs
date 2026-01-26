@@ -1,5 +1,6 @@
 ﻿using FluentHelper.EntityFrameworkCore.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -13,6 +14,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
         private Action<DbContextOptionsBuilder>? _dbProvider;
         private Action<LogLevel, EventId, string>? _logAction;
         private Action<DbContextOptionsBuilder>? _lazyLoadingProxiesBehaviour;
+        private Action<WarningsConfigurationBuilder>? _warningsConfigurationBuilderAction;
+        private bool _enableDetailedErrors;
         private bool _enableSensitiveDataLogging;
         private readonly List<Assembly> _mappingAssemblies;
 
@@ -21,9 +24,11 @@ namespace FluentHelper.EntityFrameworkCore.Common
             _dbConfiguration = null;
             _dbProvider = null;
             _logAction = null;
+            _lazyLoadingProxiesBehaviour = null;
+            _warningsConfigurationBuilderAction = null;
+            _enableDetailedErrors = false;
             _enableSensitiveDataLogging = false;
-            _enableSensitiveDataLogging = false;
-            _mappingAssemblies = new List<Assembly>();
+            _mappingAssemblies = [];
         }
 
         /// <summary>
@@ -60,6 +65,17 @@ namespace FluentHelper.EntityFrameworkCore.Common
         }
 
         /// <summary>
+        /// Configure warnings behaviour
+        /// </summary>
+        /// <param name="warningsConfigurationBuilderAction"></param>
+        /// <returns></returns>
+        public EfDbConfigBuilder WithWarningsConfiguration(Action<WarningsConfigurationBuilder>? warningsConfigurationBuilderAction = null)
+        {
+            _warningsConfigurationBuilderAction = warningsConfigurationBuilderAction;
+            return this;
+        }
+
+        /// <summary>
         /// Add all the mappings extending 'EfDbMap<T>' found on the assembly where the specified 'T' type is found. Throws if the 'T' type is not found
         /// </summary>
         /// <typeparam name="T"></typeparam>
@@ -67,9 +83,20 @@ namespace FluentHelper.EntityFrameworkCore.Common
         /// <exception cref="ArgumentException"></exception>
         public EfDbConfigBuilder WithMappingFromAssemblyOf<T>()
         {
-            var mappingAssembly = Assembly.GetAssembly(typeof(T)) ?? throw new ArgumentException($"Could not find assembly with {typeof(T).Name}");
+            Assembly mappingAssembly = Assembly.GetAssembly(typeof(T)) ?? throw new ArgumentException($"Could not find assembly with {typeof(T).Name}");
 
             _mappingAssemblies.Add(mappingAssembly!);
+            return this;
+        }
+
+        /// <summary>
+        /// Set a detailed errors to true or false
+        /// </summary>
+        /// <param name="enableDetailedErrors"></param>
+        /// <returns></returns>
+        public EfDbConfigBuilder WithDetailedErrors(bool enableDetailedErrors = true)
+        {
+            _enableDetailedErrors = enableDetailedErrors;
             return this;
         }
 
@@ -88,12 +115,10 @@ namespace FluentHelper.EntityFrameworkCore.Common
         /// Set a function to be called for internal logging
         /// </summary>
         /// <param name="logAction"></param>
-        /// <param name="enableSensitiveDataLogging"></param>
         /// <returns></returns>
-        public EfDbConfigBuilder WithLogAction(Action<LogLevel, EventId, string> logAction, bool enableSensitiveDataLogging = false)
+        public EfDbConfigBuilder WithLogAction(Action<LogLevel, EventId, string> logAction)
         {
             _logAction = logAction;
-            _enableSensitiveDataLogging = enableSensitiveDataLogging;
             return this;
         }
 
@@ -108,8 +133,10 @@ namespace FluentHelper.EntityFrameworkCore.Common
                 DbConfiguration = _dbConfiguration,
                 DbProvider = _dbProvider,
                 LogAction = _logAction,
+                EnableDetailedErrors = _enableDetailedErrors,
                 EnableSensitiveDataLogging = _enableSensitiveDataLogging,
                 LazyLoadingProxiesBehaviour = _lazyLoadingProxiesBehaviour,
+                WarningsConfigurationBuilderAction = _warningsConfigurationBuilderAction,
                 MappingAssemblies = _mappingAssemblies
             };
         }

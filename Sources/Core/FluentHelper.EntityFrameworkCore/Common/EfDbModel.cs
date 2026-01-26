@@ -54,17 +54,23 @@ namespace FluentHelper.EntityFrameworkCore.Common
                         _logger.Log(eventData.LogLevel, eventData.ToString());
                 });
 
+                if (_dbConfig.EnableDetailedErrors)
+                    optionsBuilder.EnableDetailedErrors();
+
                 if (_dbConfig.EnableSensitiveDataLogging)
                     optionsBuilder.EnableSensitiveDataLogging();
 
                 if (_dbConfig.LazyLoadingProxiesBehaviour != null)
                     _dbConfig.LazyLoadingProxiesBehaviour(optionsBuilder);
+
+                if (_dbConfig.WarningsConfigurationBuilderAction != null)
+                    optionsBuilder.ConfigureWarnings(_dbConfig.WarningsConfigurationBuilderAction);
             }
         }
 
         internal void CreateModel(ModelBuilder modelBuilder)
         {
-            foreach (var mapInstance in _mappings)
+            foreach (IDbMap mapInstance in _mappings)
             {
                 mapInstance.SetModelBuilder(modelBuilder);
                 mapInstance.Map();

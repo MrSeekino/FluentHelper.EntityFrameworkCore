@@ -70,51 +70,6 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
         Task CommitTransactionAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Check if savepoints are supported in current context. Throws if a transaction is open
-        /// </summary>
-        /// <returns></returns>
-        bool AreSavepointsSupported();
-
-        /// <summary>
-        /// Create a new savepoint. Throws if a transaction is not open
-        /// </summary>
-        /// <param name="savePointName">the name of the savepoint</param>
-        void CreateSavepoint(string savePointName);
-        /// <summary>
-        /// Create a new savepoint. Throws if a transaction is not open
-        /// </summary>
-        /// <param name="savePointName">the name of the savepoint</param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
-        Task CreateSavepointAsync(string savePointName, CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Release the savepoint. Throws if a transaction is not open
-        /// </summary>
-        /// <param name="savePointName">the name of the savepoint</param>
-        void ReleaseSavepoint(string savePointName);
-        /// <summary>
-        /// Release the savepoint. Throws if a transaction is not open
-        /// </summary>
-        /// <param name="savePointName">the name of the savepoint</param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
-        Task ReleaseSavepointAsync(string savePointName, CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Rollback the status to the savepoint. Throws if a transaction is not open
-        /// </summary>
-        /// <param name="savePointName">the name of the savepoint</param>
-        void RollbackToSavepoint(string savePointName);
-        /// <summary>
-        /// Rollback the status to the savepoint. Throws if a transaction is not open
-        /// </summary>
-        /// <param name="savePointName">the name of the savepoint</param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
-        Task RollbackToSavepointAsync(string savePointName, CancellationToken cancellationToken = default);
-
-        /// <summary>
         /// Get an IQueryable for the specified T Model
         /// </summary>
         /// <typeparam name="T"></typeparam>

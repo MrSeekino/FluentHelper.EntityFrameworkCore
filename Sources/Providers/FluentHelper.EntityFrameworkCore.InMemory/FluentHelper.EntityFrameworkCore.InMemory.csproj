@@ -1,21 +1,22 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <PackageId>FluentHelper.EntityFrameworkCore.InMemory</PackageId>
-    <Version>8.0.3</Version>
-    <Description>InMemory provider for FluentHelper.EntityFrameworkCore</Description>
-    <PackageTags>EntityFrameworkCore,FluentHelper,InMemory</PackageTags>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<PackageId>FluentHelper.EntityFrameworkCore.InMemory</PackageId>
+		<Description>InMemory provider for FluentHelper.EntityFrameworkCore</Description>
+		<PackageTags>EntityFrameworkCore,FluentHelper,InMemory</PackageTags>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="NSubstitute" Version="5.3.0" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="NSubstitute" Version="5.3.0" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\Core\FluentHelper.EntityFrameworkCore\FluentHelper.EntityFrameworkCore.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Core\FluentHelper.EntityFrameworkCore\FluentHelper.EntityFrameworkCore.csproj" />
+	</ItemGroup>
 
 </Project>

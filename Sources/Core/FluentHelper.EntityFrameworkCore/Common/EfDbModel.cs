@@ -46,25 +46,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
 
                 _dbConfig.DbProvider!(optionsBuilder);
 
-                optionsBuilder.LogTo((e, l) => true, eventData =>
-                {
-                    if (_dbConfig.LogAction != null)
-                        _dbConfig.LogAction(eventData.LogLevel, eventData.EventId, eventData.ToString());
-                    else
-                        _logger.Log(eventData.LogLevel, eventData.ToString());
-                });
-
-                if (_dbConfig.EnableDetailedErrors)
-                    optionsBuilder.EnableDetailedErrors();
-
-                if (_dbConfig.EnableSensitiveDataLogging)
-                    optionsBuilder.EnableSensitiveDataLogging();
-
-                if (_dbConfig.LazyLoadingProxiesBehaviour != null)
-                    _dbConfig.LazyLoadingProxiesBehaviour(optionsBuilder);
-
-                if (_dbConfig.WarningsConfigurationBuilderAction != null)
-                    optionsBuilder.ConfigureWarnings(_dbConfig.WarningsConfigurationBuilderAction);
+                ConfigureLogging(optionsBuilder);
+                ConfigureBehaviours(optionsBuilder);
             }
         }
 
@@ -75,6 +58,32 @@ namespace FluentHelper.EntityFrameworkCore.Common
                 mapInstance.SetModelBuilder(modelBuilder);
                 mapInstance.Map();
             }
+        }
+
+        private void ConfigureLogging(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.LogTo((e, l) => true, eventData =>
+            {
+                if (_dbConfig.LogAction != null)
+                    _dbConfig.LogAction(eventData.LogLevel, eventData.EventId, eventData.ToString());
+                else
+                    _logger.Log(eventData.LogLevel, eventData.ToString());
+            });
+        }
+
+        private void ConfigureBehaviours(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (_dbConfig.EnableDetailedErrors)
+                optionsBuilder.EnableDetailedErrors();
+
+            if (_dbConfig.EnableSensitiveDataLogging)
+                optionsBuilder.EnableSensitiveDataLogging();
+
+            if (_dbConfig.LazyLoadingProxiesBehaviour != null)
+                _dbConfig.LazyLoadingProxiesBehaviour(optionsBuilder);
+
+            if (_dbConfig.WarningsConfigurationBuilderAction != null)
+                optionsBuilder.ConfigureWarnings(_dbConfig.WarningsConfigurationBuilderAction);
         }
     }
 }

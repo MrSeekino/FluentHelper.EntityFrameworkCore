@@ -24,7 +24,10 @@ namespace FluentHelper.EntityFrameworkCore.SqlServer
 
             dbContextBuilder = dbContextBuilder.WithDbProvider(dbContextOptionsBuilder =>
             {
-                dbContextOptionsBuilder = sqlServerOptionsAction != null ? dbContextOptionsBuilder.UseSqlServer(connectionString, sqlServerOptionsAction) : dbContextOptionsBuilder.UseSqlServer(connectionString);
+                if (sqlServerOptionsAction != null)
+                    dbContextOptionsBuilder.UseSqlServer(connectionString, sqlServerOptionsAction);
+                else
+                    dbContextOptionsBuilder.UseSqlServer(connectionString);
             });
 
             return dbContextBuilder;

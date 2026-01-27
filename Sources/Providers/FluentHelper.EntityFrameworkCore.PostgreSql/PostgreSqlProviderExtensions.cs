@@ -23,7 +23,10 @@ namespace FluentHelper.EntityFrameworkCore.PostgreSql
 
             dbContextBuilder = dbContextBuilder.WithDbProvider(dbContextOptionsBuilder =>
             {
-                dbContextOptionsBuilder = npgSqlOptionsAction != null ? dbContextOptionsBuilder.UseNpgsql(connectionString, npgSqlOptionsAction) : dbContextOptionsBuilder.UseNpgsql(connectionString);
+                if (npgSqlOptionsAction != null)
+                    dbContextOptionsBuilder.UseNpgsql(connectionString, npgSqlOptionsAction);
+                else
+                    dbContextOptionsBuilder.UseNpgsql(connectionString);
             });
 
             return dbContextBuilder;

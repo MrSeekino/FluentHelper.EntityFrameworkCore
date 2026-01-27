@@ -36,7 +36,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
         /// <param name="dbContext"></param>
         public static void AddFluentDbContext(this IServiceCollection serviceCollection, IDbContext dbContext)
         {
-            serviceCollection.AddSingleton(typeof(IDbContext), dbContext);
+            serviceCollection.AddSingleton(dbContext);
         }
     }
 }

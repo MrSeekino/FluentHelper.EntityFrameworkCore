@@ -66,7 +66,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
             {
                 if (_dbConfig.LogAction != null)
                     _dbConfig.LogAction(eventData.LogLevel, eventData.EventId, eventData.ToString());
-                else
+                else if (_logger.IsEnabled(eventData.LogLevel))
                     _logger.Log(eventData.LogLevel, eventData.ToString());
             });
         }

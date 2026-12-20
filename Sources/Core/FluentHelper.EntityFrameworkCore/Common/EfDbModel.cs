@@ -1,5 +1,6 @@
 ﻿using FluentHelper.EntityFrameworkCore.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -9,7 +10,11 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("FluentHelper.EntityFrameworkCore.Tests")]
 namespace FluentHelper.EntityFrameworkCore.Common
 {
-    internal class EfDbModel : DbContext
+    /// <summary>
+    /// The EntityFramework DbContext used by FluentHelper. It is public because EntityFramework migrations
+    /// (generated code and 'dotnet ef' tooling) need to reference the context type
+    /// </summary>
+    public class EfDbModel : DbContext
     {
         private readonly ILogger _logger;
         private readonly IDbConfig _dbConfig;
@@ -17,7 +22,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
 
         internal int MappingsLength => _mappings.Count();
 
-        public EfDbModel(ILoggerFactory loggerFactory, IDbConfig dbConfig, IEnumerable<IDbMap> mappings)
+        internal EfDbModel(ILoggerFactory loggerFactory, IDbConfig dbConfig, IEnumerable<IDbMap> mappings)
         {
             _logger = loggerFactory.CreateLogger("FluentHelper.EntityFrameworkCore");
             _dbConfig = dbConfig;
@@ -46,6 +51,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
 
                 _dbConfig.DbProvider!(optionsBuilder);
 
+                ConfigureMigrations(optionsBuilder);
                 ConfigureLogging(optionsBuilder);
                 ConfigureBehaviours(optionsBuilder);
             }
@@ -58,6 +64,20 @@ namespace FluentHelper.EntityFrameworkCore.Common
                 mapInstance.SetModelBuilder(modelBuilder);
                 mapInstance.Map();
             }
+        }
+
+        private void ConfigureMigrations(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (_dbConfig.MigrationsAssembly == null)
+                return;
+
+            // Done here, after the provider has been configured, so it works with any relational provider
+            // without requiring provider specific options (UseSqlServer(..., o => o.MigrationsAssembly(...)))
+            RelationalOptionsExtension relationalExtension = optionsBuilder.Options.Extensions.OfType<RelationalOptionsExtension>().FirstOrDefault()
+                ?? throw new InvalidOperationException("A migrations assembly has been specified but the configured DbProvider is not a relational provider");
+
+            string migrationsAssemblyName = _dbConfig.MigrationsAssembly.GetName().Name!;
+            ((IDbContextOptionsBuilderInfrastructure)optionsBuilder).AddOrUpdateExtension(relationalExtension.WithMigrationsAssembly(migrationsAssemblyName));
         }
 
         private void ConfigureLogging(DbContextOptionsBuilder optionsBuilder)

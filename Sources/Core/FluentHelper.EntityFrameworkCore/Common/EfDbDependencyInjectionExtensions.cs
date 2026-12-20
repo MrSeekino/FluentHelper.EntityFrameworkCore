@@ -22,7 +22,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
             IDbConfig dbConfig = dbConfigBuilder.Build();
             serviceCollection.AddSingleton(x => dbConfig);
 
-            List<Type> mappingTypes = dbConfig.MappingAssemblies.SelectMany(m => m.GetTypes()).Where(p => p.IsClass && typeof(IDbMap).IsAssignableFrom(p) && !p.IsAbstract).ToList();
+            List<Type> mappingTypes = EfDbMapLocator.GetMapTypes(dbConfig.MappingAssemblies);
             foreach (Type mappingType in mappingTypes)
                 serviceCollection.AddSingleton(typeof(IDbMap), mappingType!);
 

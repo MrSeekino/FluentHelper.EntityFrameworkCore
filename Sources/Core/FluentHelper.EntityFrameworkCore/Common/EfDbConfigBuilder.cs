@@ -18,6 +18,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
         private bool _enableDetailedErrors;
         private bool _enableSensitiveDataLogging;
         private readonly List<Assembly> _mappingAssemblies;
+        private Assembly? _migrationsAssembly;
 
         public EfDbConfigBuilder()
         {
@@ -29,6 +30,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
             _enableDetailedErrors = false;
             _enableSensitiveDataLogging = false;
             _mappingAssemblies = [];
+            _migrationsAssembly = null;
         }
 
         /// <summary>
@@ -90,6 +92,33 @@ namespace FluentHelper.EntityFrameworkCore.Common
         }
 
         /// <summary>
+        /// Set the assembly that contains (or will contain) the EntityFramework migrations, using the assembly where the specified 'T' type is found.
+        /// Required to apply migrations at runtime. Throws if the 'T' type is not found
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+        public EfDbConfigBuilder WithMigrationsAssemblyOf<T>()
+        {
+            Assembly migrationsAssembly = Assembly.GetAssembly(typeof(T)) ?? throw new ArgumentException($"Could not find assembly with {typeof(T).Name}");
+
+            return WithMigrationsAssembly(migrationsAssembly);
+        }
+
+        /// <summary>
+        /// Set the assembly that contains (or will contain) the EntityFramework migrations.
+        /// Required to apply migrations at runtime
+        /// </summary>
+        /// <param name="migrationsAssembly"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
+        public EfDbConfigBuilder WithMigrationsAssembly(Assembly migrationsAssembly)
+        {
+            _migrationsAssembly = migrationsAssembly ?? throw new ArgumentNullException(nameof(migrationsAssembly));
+            return this;
+        }
+
+        /// <summary>
         /// Set a detailed errors to true or false
         /// </summary>
         /// <param name="enableDetailedErrors"></param>
@@ -137,7 +166,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
                 EnableSensitiveDataLogging = _enableSensitiveDataLogging,
                 LazyLoadingProxiesBehaviour = _lazyLoadingProxiesBehaviour,
                 WarningsConfigurationBuilderAction = _warningsConfigurationBuilderAction,
-                MappingAssemblies = _mappingAssemblies
+                MappingAssemblies = _mappingAssemblies,
+                MigrationsAssembly = _migrationsAssembly
             };
         }
     }

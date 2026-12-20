@@ -21,5 +21,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
         public bool EnableSensitiveDataLogging { get; set; } = false;
 
         public List<Assembly> MappingAssemblies { get; set; } = new List<Assembly>();
+
+        public Assembly? MigrationsAssembly { get; set; }
     }
 }

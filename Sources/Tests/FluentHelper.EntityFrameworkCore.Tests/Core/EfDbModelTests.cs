@@ -3,12 +3,15 @@ using FluentHelper.EntityFrameworkCore.Interfaces;
 using FluentHelper.EntityFrameworkCore.Tests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Linq;
 
 namespace FluentHelper.EntityFrameworkCore.Tests.Core
 {
@@ -182,6 +185,50 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
 
             var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>() { mockDbMap });
             Assert.Throws<InvalidOperationException>(() => dbModel.Configure(contextOptBuilder));
+        }
+
+        [Test]
+        public void Verify_MigrationsAssembly_IsApplied_ToRelationalProvider()
+        {
+            var dbConfig = Substitute.For<IDbConfig>();
+            dbConfig.DbProvider.Returns(o => o.UseSqlServer("Server=.;Database=Test"));
+            dbConfig.MigrationsAssembly.Returns(typeof(EfDbModelTests).Assembly);
+
+            var contextOptBuilder = new DbContextOptionsBuilder();
+
+            var dbModel = new EfDbModel(Substitute.For<ILoggerFactory>(), dbConfig, new List<IDbMap>());
+            dbModel.Configure(contextOptBuilder);
+
+            var relationalExtension = contextOptBuilder.Options.Extensions.OfType<RelationalOptionsExtension>().Single();
+            Assert.That(relationalExtension.MigrationsAssembly, Is.EqualTo(typeof(EfDbModelTests).Assembly.GetName().Name));
+        }
+
+        [Test]
+        public void Verify_MigrationsAssembly_IsNotChanged_When_NotSpecified()
+        {
+            var dbConfig = Substitute.For<IDbConfig>();
+            dbConfig.DbProvider.Returns(o => o.UseSqlServer("Server=.;Database=Test", s => s.MigrationsAssembly("FromProviderOptions")));
+            dbConfig.MigrationsAssembly.Returns((Assembly?)null);
+
+            var contextOptBuilder = new DbContextOptionsBuilder();
+
+            var dbModel = new EfDbModel(Substitute.For<ILoggerFactory>(), dbConfig, new List<IDbMap>());
+            dbModel.Configure(contextOptBuilder);
+
+            var relationalExtension = contextOptBuilder.Options.Extensions.OfType<RelationalOptionsExtension>().Single();
+            Assert.That(relationalExtension.MigrationsAssembly, Is.EqualTo("FromProviderOptions"));
+        }
+
+        [Test]
+        public void Verify_MigrationsAssembly_Throws_When_Provider_IsNotRelational()
+        {
+            var dbConfig = Substitute.For<IDbConfig>();
+            dbConfig.DbProvider.Returns(o => { });
+            dbConfig.MigrationsAssembly.Returns(typeof(EfDbModelTests).Assembly);
+
+            var dbModel = new EfDbModel(Substitute.For<ILoggerFactory>(), dbConfig, new List<IDbMap>());
+
+            Assert.Throws<InvalidOperationException>(() => dbModel.Configure(new DbContextOptionsBuilder()));
         }
     }
 }

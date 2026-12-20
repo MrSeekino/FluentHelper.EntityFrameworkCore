@@ -97,5 +97,39 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             Assert.That(efDbConfig, Is.Not.Null);
             Assert.That(efDbConfig.MappingAssemblies.Count, Is.EqualTo(1));
         }
+
+        [Test]
+        public void Verify_EfDbConfigBuilder_MigrationsAssembly_IsNull_ByDefault()
+        {
+            IDbConfig efDbConfig = new EfDbConfigBuilder().Build();
+
+            Assert.That(efDbConfig.MigrationsAssembly, Is.Null);
+        }
+
+        [Test]
+        public void Verify_EfDbConfigBuilder_WithMigrationsAssemblyOf_Works()
+        {
+            IDbConfig efDbConfig = new EfDbConfigBuilder()
+                                .WithMigrationsAssemblyOf<TestEntityMap>()
+                                .Build();
+
+            Assert.That(efDbConfig.MigrationsAssembly, Is.EqualTo(typeof(TestEntityMap).Assembly));
+        }
+
+        [Test]
+        public void Verify_EfDbConfigBuilder_WithMigrationsAssembly_Works()
+        {
+            IDbConfig efDbConfig = new EfDbConfigBuilder()
+                                .WithMigrationsAssembly(typeof(EfDbConfigBuilder).Assembly)
+                                .Build();
+
+            Assert.That(efDbConfig.MigrationsAssembly, Is.EqualTo(typeof(EfDbConfigBuilder).Assembly));
+        }
+
+        [Test]
+        public void Verify_EfDbConfigBuilder_WithMigrationsAssembly_Throws_When_Null()
+        {
+            Assert.Throws<System.ArgumentNullException>(() => new EfDbConfigBuilder().WithMigrationsAssembly(null!));
+        }
     }
 }

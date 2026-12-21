@@ -148,7 +148,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
         }
 
         [Test]
-        public void Verify_BeginTransactionAsync_With_IsolationLevel_Throws_WhenTransaction_IsOpen()
+        public async Task Verify_BeginTransactionAsync_With_IsolationLevel_Throws_WhenTransaction_IsOpen()
         {
             var loggerFactory = Substitute.For<ILoggerFactory>();
             var dbConfig = Substitute.For<IDbConfig>();
@@ -163,7 +163,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
             dbModel.Database.Returns(dbFacade);
 
             EfDbContext realDbContext = new EfDbContext(loggerFactory, dbConfig, new List<IDbMap>(), (l, c, m) => dbModel);
-            Assert.ThrowsAsync<InvalidOperationException>(async () => await realDbContext.BeginTransactionAsync(IsolationLevel.ReadUncommitted));
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => await realDbContext.BeginTransactionAsync(IsolationLevel.ReadUncommitted));
         }
     }
 }

@@ -221,7 +221,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             await dbContext.BeginTransactionAsync();
             await dbFacade.Received(1).BeginTransactionAsync();
 
-            Assert.ThrowsAsync<InvalidOperationException>(async () => { await dbContext.BeginTransactionAsync(); });
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => { await dbContext.BeginTransactionAsync(); });
 
             await dbContext.CommitTransactionAsync();
             await contextTransaction.Received(1).CommitAsync();
@@ -232,8 +232,8 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             await dbContext.RollbackTransactionAsync();
             await contextTransaction.Received(1).RollbackAsync();
 
-            Assert.ThrowsAsync<InvalidOperationException>(async () => await dbContext.RollbackTransactionAsync());
-            Assert.ThrowsAsync<InvalidOperationException>(async () => await dbContext.CommitTransactionAsync());
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => await dbContext.RollbackTransactionAsync());
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => await dbContext.CommitTransactionAsync());
         }
 
         [Test]

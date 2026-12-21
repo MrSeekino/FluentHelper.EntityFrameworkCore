@@ -16,6 +16,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
     /// </summary>
     public class EfDbModel : DbContext
     {
+        internal const string LogMessageTemplate = "{Message}";
+
         private readonly ILogger _logger;
         private readonly IDbConfig _dbConfig;
         private readonly IEnumerable<IDbMap> _mappings;
@@ -47,9 +49,9 @@ namespace FluentHelper.EntityFrameworkCore.Common
                     throw new InvalidOperationException("Unspecified DbProvider");
 
                 if (_dbConfig.DbConfiguration != null)
-                    _dbConfig.DbConfiguration!(optionsBuilder);
+                    _dbConfig.DbConfiguration(optionsBuilder);
 
-                _dbConfig.DbProvider!(optionsBuilder);
+                _dbConfig.DbProvider(optionsBuilder);
 
                 ConfigureMigrations(optionsBuilder);
                 ConfigureLogging(optionsBuilder);
@@ -87,7 +89,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
                 if (_dbConfig.LogAction != null)
                     _dbConfig.LogAction(eventData.LogLevel, eventData.EventId, eventData.ToString());
                 else if (_logger.IsEnabled(eventData.LogLevel))
-                    _logger.Log(eventData.LogLevel, eventData.ToString());
+                    _logger.Log(eventData.LogLevel, eventData.EventId, LogMessageTemplate, eventData.ToString());
             });
         }
 

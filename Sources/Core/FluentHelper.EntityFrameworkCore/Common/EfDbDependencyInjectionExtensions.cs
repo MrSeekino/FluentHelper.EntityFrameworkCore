@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace FluentHelper.EntityFrameworkCore.Common
 {
@@ -24,7 +23,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
 
             List<Type> mappingTypes = EfDbMapLocator.GetMapTypes(dbConfig.MappingAssemblies);
             foreach (Type mappingType in mappingTypes)
-                serviceCollection.AddSingleton(typeof(IDbMap), mappingType!);
+                serviceCollection.AddSingleton(typeof(IDbMap), mappingType);
 
             serviceCollection.Add(new ServiceDescriptor(typeof(IDbContext), typeof(EfDbContext), serviceLifetime));
         }

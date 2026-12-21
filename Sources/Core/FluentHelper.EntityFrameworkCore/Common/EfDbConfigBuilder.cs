@@ -62,7 +62,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
         /// <returns></returns>
         public EfDbConfigBuilder WithLazyLoadingProxies(Action<LazyLoadingProxiesOptionsBuilder>? lazyLoadingProxiesOptionsAction = null)
         {
-            _lazyLoadingProxiesBehaviour = lazyLoadingProxiesOptionsAction != null ? optionsBuilder => optionsBuilder.UseLazyLoadingProxies(lazyLoadingProxiesOptionsAction!) : optionsBuilder => optionsBuilder.UseLazyLoadingProxies();
+            _lazyLoadingProxiesBehaviour = lazyLoadingProxiesOptionsAction != null ? optionsBuilder => optionsBuilder.UseLazyLoadingProxies(lazyLoadingProxiesOptionsAction) : optionsBuilder => optionsBuilder.UseLazyLoadingProxies();
             return this;
         }
 
@@ -87,7 +87,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
         {
             Assembly mappingAssembly = Assembly.GetAssembly(typeof(T)) ?? throw new ArgumentException($"Could not find assembly with {typeof(T).Name}");
 
-            _mappingAssemblies.Add(mappingAssembly!);
+            _mappingAssemblies.Add(mappingAssembly);
             return this;
         }
 

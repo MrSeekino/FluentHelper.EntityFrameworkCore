@@ -230,5 +230,45 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
 
             Assert.Throws<InvalidOperationException>(() => dbModel.Configure(new DbContextOptionsBuilder()));
         }
+
+        [Test]
+        public void Verify_ILogger_Receives_ConstantTemplate_Message_And_EventId()
+        {
+            var logger = new CapturingLogger();
+            var loggerFactory = Substitute.For<ILoggerFactory>();
+            loggerFactory.CreateLogger(Arg.Any<string>()).Returns(logger);
+
+            var dbConfig = Substitute.For<IDbConfig>();
+            dbConfig.DbProvider.Returns(o => o.UseSqlite("Data Source=:memory:"));
+            dbConfig.LogAction.Returns((Action<LogLevel, EventId, string>?)null);
+
+            using var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>());
+            _ = dbModel.Model;
+
+            var contextInitialized = logger.Entries.Single(e => e.EventId.Id == CoreEventId.ContextInitialized.Id);
+            Assert.That(contextInitialized.OriginalFormat, Is.EqualTo(EfDbModel.LogMessageTemplate));
+            Assert.That(contextInitialized.Message, Does.Contain("initialized 'EfDbModel'"));
+            Assert.That(contextInitialized.FormattedMessage, Is.EqualTo(contextInitialized.Message));
+            Assert.That(logger.Entries.Select(e => e.OriginalFormat).Distinct(), Is.EquivalentTo(new[] { EfDbModel.LogMessageTemplate }));
+        }
+
+        private sealed class CapturingLogger : ILogger
+        {
+            public sealed record Entry(LogLevel LogLevel, EventId EventId, string? OriginalFormat, string? Message, string FormattedMessage);
+
+            public List<Entry> Entries { get; } = [];
+
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+            public bool IsEnabled(LogLevel logLevel) => true;
+
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            {
+                var values = state as IReadOnlyList<KeyValuePair<string, object?>> ?? [];
+                string? Get(string key) => values.FirstOrDefault(v => v.Key == key).Value?.ToString();
+
+                Entries.Add(new Entry(logLevel, eventId, Get("{OriginalFormat}"), Get("Message"), formatter(state, exception)));
+            }
+        }
     }
 }

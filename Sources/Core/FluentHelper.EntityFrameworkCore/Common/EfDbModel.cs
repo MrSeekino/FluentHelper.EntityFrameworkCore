@@ -18,6 +18,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
     {
         internal const string LogMessageTemplate = "{Message}";
 
+        internal IDbConfig DbConfig => _dbConfig;
+
         private readonly ILogger _logger;
         private readonly IDbConfig _dbConfig;
         private readonly IEnumerable<IDbMap> _mappings;
@@ -41,6 +43,11 @@ namespace FluentHelper.EntityFrameworkCore.Common
             CreateModel(modelBuilder);
         }
 
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            _dbConfig.ConventionsConfiguration?.Invoke(configurationBuilder);
+        }
+
         internal void Configure(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)
@@ -56,6 +63,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
                 ConfigureMigrations(optionsBuilder);
                 ConfigureLogging(optionsBuilder);
                 ConfigureBehaviours(optionsBuilder);
+
+                optionsBuilder.ReplaceService<IModelCacheKeyFactory, EfDbModelCacheKeyFactory>();
             }
         }
 
@@ -66,6 +75,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
                 mapInstance.SetModelBuilder(modelBuilder);
                 mapInstance.Map();
             }
+
+            _dbConfig.ModelConfiguration?.Invoke(modelBuilder);
         }
 
         private void ConfigureMigrations(DbContextOptionsBuilder optionsBuilder)

@@ -19,6 +19,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
         private bool _enableSensitiveDataLogging;
         private readonly List<Assembly> _mappingAssemblies;
         private Assembly? _migrationsAssembly;
+        private Action<ModelConfigurationBuilder>? _conventionsConfiguration;
+        private Action<ModelBuilder>? _modelConfiguration;
 
         public EfDbConfigBuilder()
         {
@@ -31,6 +33,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
             _enableSensitiveDataLogging = false;
             _mappingAssemblies = [];
             _migrationsAssembly = null;
+            _conventionsConfiguration = null;
+            _modelConfiguration = null;
         }
 
         /// <summary>
@@ -88,6 +92,38 @@ namespace FluentHelper.EntityFrameworkCore.Common
             Assembly mappingAssembly = Assembly.GetAssembly(typeof(T)) ?? throw new ArgumentException($"Could not find assembly with {typeof(T).Name}");
 
             _mappingAssemblies.Add(mappingAssembly);
+            return this;
+        }
+
+        /// <summary>
+        /// Configure conventions applied to the whole model before the mappings, e.g. a default length for every string property:
+        /// WithConventions(c =&gt; c.Properties&lt;string&gt;().HaveMaxLength(200)).
+        /// Can be called more than once: the configurations are applied in order
+        /// </summary>
+        /// <param name="conventionsConfiguration"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
+        public EfDbConfigBuilder WithConventions(Action<ModelConfigurationBuilder> conventionsConfiguration)
+        {
+            ArgumentNullException.ThrowIfNull(conventionsConfiguration);
+
+            _conventionsConfiguration += conventionsConfiguration;
+            return this;
+        }
+
+        /// <summary>
+        /// Configure the model after all the mappings have been applied, e.g. a default schema, sequences or database functions:
+        /// WithModelConfiguration(m =&gt; m.HasDefaultSchema("app")).
+        /// It runs after the mappings, so it can complete or override them. Can be called more than once: the configurations are applied in order
+        /// </summary>
+        /// <param name="modelConfiguration"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
+        public EfDbConfigBuilder WithModelConfiguration(Action<ModelBuilder> modelConfiguration)
+        {
+            ArgumentNullException.ThrowIfNull(modelConfiguration);
+
+            _modelConfiguration += modelConfiguration;
             return this;
         }
 
@@ -167,7 +203,9 @@ namespace FluentHelper.EntityFrameworkCore.Common
                 LazyLoadingProxiesBehaviour = _lazyLoadingProxiesBehaviour,
                 WarningsConfigurationBuilderAction = _warningsConfigurationBuilderAction,
                 MappingAssemblies = _mappingAssemblies,
-                MigrationsAssembly = _migrationsAssembly
+                MigrationsAssembly = _migrationsAssembly,
+                ConventionsConfiguration = _conventionsConfiguration,
+                ModelConfiguration = _modelConfiguration
             };
         }
     }

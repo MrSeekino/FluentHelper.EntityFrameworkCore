@@ -23,5 +23,8 @@ namespace FluentHelper.EntityFrameworkCore.Common
         public List<Assembly> MappingAssemblies { get; set; } = new List<Assembly>();
 
         public Assembly? MigrationsAssembly { get; set; }
+
+        public Action<ModelConfigurationBuilder>? ConventionsConfiguration { get; set; }
+        public Action<ModelBuilder>? ModelConfiguration { get; set; }
     }
 }

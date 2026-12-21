@@ -131,5 +131,33 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             Assert.Throws<System.ArgumentNullException>(() => new EfDbConfigBuilder().WithMigrationsAssembly(null!));
         }
+
+        [Test]
+        public void Verify_EfDbConfigBuilder_Conventions_And_ModelConfiguration_AreNull_ByDefault()
+        {
+            IDbConfig efDbConfig = new EfDbConfigBuilder().Build();
+
+            Assert.That(efDbConfig.ConventionsConfiguration, Is.Null);
+            Assert.That(efDbConfig.ModelConfiguration, Is.Null);
+        }
+
+        [Test]
+        public void Verify_EfDbConfigBuilder_WithConventions_And_WithModelConfiguration_Work()
+        {
+            IDbConfig efDbConfig = new EfDbConfigBuilder()
+                                .WithConventions(c => { })
+                                .WithModelConfiguration(m => { })
+                                .Build();
+
+            Assert.That(efDbConfig.ConventionsConfiguration, Is.Not.Null);
+            Assert.That(efDbConfig.ModelConfiguration, Is.Not.Null);
+        }
+
+        [Test]
+        public void Verify_EfDbConfigBuilder_WithConventions_And_WithModelConfiguration_Throw_When_Null()
+        {
+            Assert.Throws<System.ArgumentNullException>(() => new EfDbConfigBuilder().WithConventions(null!));
+            Assert.Throws<System.ArgumentNullException>(() => new EfDbConfigBuilder().WithModelConfiguration(null!));
+        }
     }
 }

@@ -22,5 +22,8 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
         List<Assembly> MappingAssemblies { get; }
 
         Assembly? MigrationsAssembly { get; }
+
+        Action<ModelConfigurationBuilder>? ConventionsConfiguration { get; }
+        Action<ModelBuilder>? ModelConfiguration { get; }
     }
 }

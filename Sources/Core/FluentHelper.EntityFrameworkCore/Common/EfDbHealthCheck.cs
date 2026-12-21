@@ -28,9 +28,15 @@ namespace FluentHelper.EntityFrameworkCore.Common
                     ? await _dbContext.CanConnectAsync(cancellationToken).ConfigureAwait(false)
                     : await _customTestQuery(_dbContext, cancellationToken).ConfigureAwait(false);
 
-                return isHealthy
-                    ? HealthCheckResult.Healthy()
-                    : new HealthCheckResult(context.Registration.FailureStatus, _customTestQuery == null ? "Cannot connect to the database" : "The test query failed");
+                if (!isHealthy)
+                {
+                    string failureMessage = _customTestQuery == null
+                        ? "Cannot connect to the database"
+                        : "The test query failed";
+                    return new HealthCheckResult(context.Registration.FailureStatus, failureMessage);
+                }
+
+                return HealthCheckResult.Healthy();
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {

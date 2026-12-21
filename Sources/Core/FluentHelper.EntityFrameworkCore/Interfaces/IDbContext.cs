@@ -80,18 +80,6 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
         /// <param name="operation">the operation to execute</param>
         void ExecuteInTransaction(Action<IDbContext> operation);
         /// <summary>
-        /// Execute an operation inside a transaction, using the execution strategy of the provider (e.g. EnableRetryOnFailure).
-        /// Pending changes are saved and the transaction is committed when the operation completes, or rolled back if it throws.
-        /// With a retrying execution strategy the whole operation is executed again after a transient failure, so do all the work
-        /// (queries included) inside the operation, using the IDbContext it receives: the tracked entities are cleared before every retry.
-        /// Throws InvalidOperationException if a transaction is already open or if there are changes not yet saved
-        /// </summary>
-        /// <param name="operation">the operation to execute</param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
-        Task ExecuteInTransactionAsync(Func<IDbContext, CancellationToken, Task> operation, CancellationToken cancellationToken = default);
-
-        /// <summary>
         /// Execute an operation inside a transaction and return its result. See ExecuteInTransaction(Action&lt;IDbContext&gt;)
         /// </summary>
         /// <typeparam name="T"></typeparam>
@@ -105,6 +93,17 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
             ExecuteInTransaction(dbContext => { result = operation(dbContext); });
             return result;
         }
+        /// <summary>
+        /// Execute an operation inside a transaction, using the execution strategy of the provider (e.g. EnableRetryOnFailure).
+        /// Pending changes are saved and the transaction is committed when the operation completes, or rolled back if it throws.
+        /// With a retrying execution strategy the whole operation is executed again after a transient failure, so do all the work
+        /// (queries included) inside the operation, using the IDbContext it receives: the tracked entities are cleared before every retry.
+        /// Throws InvalidOperationException if a transaction is already open or if there are changes not yet saved
+        /// </summary>
+        /// <param name="operation">the operation to execute</param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        Task ExecuteInTransactionAsync(Func<IDbContext, CancellationToken, Task> operation, CancellationToken cancellationToken = default);
         /// <summary>
         /// Execute an operation inside a transaction and return its result. See ExecuteInTransactionAsync(Func&lt;IDbContext, CancellationToken, Task&gt;, CancellationToken)
         /// </summary>

@@ -14,6 +14,8 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
     [TestFixture]
     public class InMemoryDetachedTests
     {
+        private static readonly string[] _checkArray = ["Luigi", "Mario"];
+
         public class CodeEntity
         {
             public string Code { get; set; } = string.Empty;
@@ -40,7 +42,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
         [SetUp]
         public void SetUp()
         {
-            var serviceCollection = new ServiceCollection();
+            ServiceCollection serviceCollection = new();
             serviceCollection.AddInMemoryContext();
             _dbContext = serviceCollection.BuildServiceProvider().GetRequiredService<IDbContext>();
 
@@ -60,7 +62,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
         [Test]
         public void Verify_Find_Uses_ConventionKey()
         {
-            var added = new TestEntity { Id = Guid.NewGuid(), Name = "Peach" };
+            TestEntity added = new() { Id = Guid.NewGuid(), Name = "Peach" };
             _dbContext.Add(added);
 
             Assert.That(_dbContext.Find<TestEntity>(_marioId)!.Name, Is.EqualTo("Mario"));
@@ -71,7 +73,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
         [Test]
         public async Task Verify_FindAsync_Works_With_Key_And_CancellationToken()
         {
-            using (var cancellationTokenSource = new CancellationTokenSource())
+            using (CancellationTokenSource cancellationTokenSource = new())
             {
                 Assert.That((await _dbContext.FindAsync<TestEntity>(_luigiId, cancellationTokenSource.Token))!.Name, Is.EqualTo("Luigi"));
                 Assert.That((await _dbContext.FindAsync<TestEntity>([_marioId], cancellationTokenSource.Token))!.Name, Is.EqualTo("Mario"));
@@ -101,7 +103,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
             ]);
 
             Assert.That(_dbContext.SaveChanges(), Is.EqualTo(2));
-            Assert.That(_dbContext.Query<TestEntity>().OrderBy(e => e.Description).Select(e => e.Description), Is.EqualTo(new[] { "1", "2" }));
+            Assert.That(_dbContext.Query<TestEntity>().OrderBy(e => e.Description).Select(e => e.Description), Is.EqualTo(["1", "2"]));
         }
 
         [Test]
@@ -115,7 +117,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
         [Test]
         public void Verify_Attach_Replaces_Item_With_SameKey()
         {
-            var detached = new TestEntity { Id = _marioId, Name = "Mario", Description = "red" };
+            TestEntity detached = new() { Id = _marioId, Name = "Mario", Description = "red" };
 
             _dbContext.Attach(detached);
             detached.Name = "Super Mario";
@@ -127,8 +129,8 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
         [Test]
         public void Verify_AttachRange_Replaces_Items()
         {
-            var mario = new TestEntity { Id = _marioId, Name = "Mario" };
-            var luigi = new TestEntity { Id = _luigiId, Name = "Luigi" };
+            TestEntity mario = new() { Id = _marioId, Name = "Mario" };
+            TestEntity luigi = new() { Id = _luigiId, Name = "Luigi" };
 
             _dbContext.AttachRange([mario, luigi]);
 
@@ -142,7 +144,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
             _dbContext.Remove(new TestEntity { Id = _luigiId });
 
             Assert.That(_dbContext.SaveChanges(), Is.EqualTo(1));
-            Assert.That(_dbContext.Query<TestEntity>().Select(e => e.Name), Is.EqualTo(new[] { "Mario" }));
+            Assert.That(_dbContext.Query<TestEntity>().Select(e => e.Name), Is.EqualTo(["Mario"]));
         }
 
         [Test]
@@ -180,7 +182,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
         [Test]
         public void Verify_Type_Without_Key_Works_As_Before()
         {
-            var item = new KeylessEntity { Name = "keyless" };
+            KeylessEntity item = new() { Name = "keyless" };
             InMemoryProviderExtensions.AddMemoryContextSupportTo<KeylessEntity>([item]);
 
             _dbContext.Update(item);
@@ -188,7 +190,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
             _dbContext.SaveChanges();
 
             Assert.That(_dbContext.Query<KeylessEntity>(), Is.Empty);
-            var exception = Assert.Throws<InvalidOperationException>(() => _dbContext.Find<KeylessEntity>("keyless"));
+            InvalidOperationException? exception = Assert.Throws<InvalidOperationException>(() => _dbContext.Find<KeylessEntity>("keyless"));
             Assert.That(exception!.Message, Does.Contain("KeylessEntityId"));
         }
 
@@ -199,7 +201,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
             _dbContext.Add(new TestEntity { Id = Guid.NewGuid(), Name = "Peach" });
             _dbContext.RollbackTransaction();
 
-            Assert.That(_dbContext.Query<TestEntity>().Select(e => e.Name).OrderBy(n => n), Is.EqualTo(new[] { "Luigi", "Mario" }));
+            Assert.That(_dbContext.Query<TestEntity>().Select(e => e.Name).OrderBy(n => n), Is.EqualTo(_checkArray));
         }
 
         [Test]
@@ -216,7 +218,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
             _dbContext.RollbackTransaction();
 
             List<string> names = _dbContext.Query<TestEntity>().Select(e => e.Name).OrderBy(n => n).ToList();
-            Assert.That(names, Is.EqualTo(new[] { "Luigi", "Mario" }));
+            Assert.That(names, Is.EqualTo(_checkArray));
         }
 
         [Test]

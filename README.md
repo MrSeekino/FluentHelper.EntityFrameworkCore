@@ -8,6 +8,9 @@ and to get a context registered in dependency injection with the most useful met
 ### Build & Tests Status
 ![Build & Tests](https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/actions/workflows/dotnet.yml/badge.svg)
 
+### Examples Status
+![Examples](https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/actions/workflows/examples.yml/badge.svg)
+
 ### SonarCloud Scan
 [![SonarCloud](https://sonarcloud.io/images/project_badges/sonarcloud-white.svg)](https://sonarcloud.io/project/overview?id=MrSeekino_FluentHelper.EntityFrameworkCore)
 

@@ -17,7 +17,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
         [SetUp]
         public void SetUp()
         {
-            var serviceCollection = new ServiceCollection();
+            ServiceCollection serviceCollection = new();
             serviceCollection.AddInMemoryContext();
             InMemoryProviderExtensions.AddMemoryContextSupportTo<TestEntity>();
 
@@ -45,7 +45,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
 
             Assert.That(transactionOpenInside, Is.True);
             Assert.That(_dbContext.IsTransactionOpen(), Is.False);
-            Assert.That(_dbContext.Query<TestEntity>().Select(e => e.Name), Is.EqualTo(new[] { "Mario" }));
+            Assert.That(_dbContext.Query<TestEntity>().Select(e => e.Name), Is.EqualTo(["Mario"]));
         }
 
         [Test]

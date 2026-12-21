@@ -11,8 +11,6 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
     [TestFixture]
     public class EfDbDesignTimeContextFactoryTests
     {
-        private static readonly string[] _testArgs = ["a", "b"];
-
         private sealed class CustomMigrationsAssemblyFactory : EfDbDesignTimeContextFactory
         {
             public string[]? ReceivedArgs { get; private set; }
@@ -50,19 +48,19 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_CreateDbContext_Allows_Overriding_MigrationsAssembly_And_Receives_Args()
         {
-            var factory = new CustomMigrationsAssemblyFactory();
-            using (EfDbModel dbModel = factory.CreateDbContext(_testArgs))
+            CustomMigrationsAssemblyFactory factory = new();
+            using (EfDbModel dbModel = factory.CreateDbContext(["a", "b"]))
             {
                 Assembly migrationsAssembly = dbModel.GetService<IMigrationsAssembly>().Assembly;
                 Assert.That(migrationsAssembly, Is.EqualTo(typeof(DbContext).Assembly));
-                Assert.That(factory.ReceivedArgs, Is.EqualTo(_testArgs));
+                Assert.That(factory.ReceivedArgs, Is.EqualTo(["a", "b"]));
             }
         }
 
         [Test]
         public void Verify_CreateDbContext_CreatesNewMaps_AtEveryCall()
         {
-            var factory = new TestDesignTimeContextFactory();
+            TestDesignTimeContextFactory factory = new();
 
             using (EfDbModel first = factory.CreateDbContext([]))
             {

@@ -17,8 +17,6 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
     [TestFixture]
     public class EfDbContextDetachedTests
     {
-        private static readonly string[] _checkArray = ["Mario"];
-
         private string _dbFile = string.Empty;
         private ServiceProvider _serviceProvider = null!;
         private IDbContext _dbContext = null!;
@@ -170,7 +168,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             _dbContext.Remove(new TestEntity { Id = _luigiId });
 
             Assert.That(_dbContext.SaveChanges(), Is.EqualTo(1));
-            Assert.That(_dbContext.QueryNoTracking<TestEntity>().Select(e => e.Name), Is.EqualTo(_checkArray));
+            Assert.That(_dbContext.QueryNoTracking<TestEntity>().Select(e => e.Name), Is.EqualTo(["Mario"]));
         }
     }
 }

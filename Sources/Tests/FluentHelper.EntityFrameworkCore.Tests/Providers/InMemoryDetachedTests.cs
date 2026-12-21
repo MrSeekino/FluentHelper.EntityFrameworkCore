@@ -14,8 +14,6 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
     [TestFixture]
     public class InMemoryDetachedTests
     {
-        private static readonly string[] _checkArray = ["Luigi", "Mario"];
-
         public class CodeEntity
         {
             public string Code { get; set; } = string.Empty;
@@ -201,7 +199,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
             _dbContext.Add(new TestEntity { Id = Guid.NewGuid(), Name = "Peach" });
             _dbContext.RollbackTransaction();
 
-            Assert.That(_dbContext.Query<TestEntity>().Select(e => e.Name).OrderBy(n => n), Is.EqualTo(_checkArray));
+            Assert.That(_dbContext.Query<TestEntity>().Select(e => e.Name).OrderBy(n => n), Is.EqualTo(["Luigi", "Mario"]));
         }
 
         [Test]
@@ -218,7 +216,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Providers
             _dbContext.RollbackTransaction();
 
             List<string> names = _dbContext.Query<TestEntity>().Select(e => e.Name).OrderBy(n => n).ToList();
-            Assert.That(names, Is.EqualTo(_checkArray));
+            Assert.That(names, Is.EqualTo(["Luigi", "Mario"]));
         }
 
         [Test]

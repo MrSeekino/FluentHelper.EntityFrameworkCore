@@ -72,7 +72,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 HealthReport report = await serviceProvider.GetRequiredService<HealthCheckService>().CheckHealthAsync();
 
                 Assert.That(report.Status, Is.EqualTo(HealthStatus.Healthy));
-                Assert.That(report.Entries.Keys, Is.EqualTo(new[] { EfDbHealthCheckExtensions.DefaultName }));
+                Assert.That(report.Entries.Keys, Is.EqualTo([EfDbHealthCheckExtensions.DefaultName]));
             }
         }
 
@@ -142,8 +142,8 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
                 HealthReport readyReport = await healthCheckService.CheckHealthAsync(registration => registration.Tags.Contains("ready"));
                 HealthReport liveReport = await healthCheckService.CheckHealthAsync(registration => registration.Tags.Contains("live"));
 
-                Assert.That(readyReport.Entries.Keys, Is.EqualTo(new[] { "database" }));
-                Assert.That(readyReport.Entries["database"].Tags, Is.EqualTo(new[] { "ready" }));
+                Assert.That(readyReport.Entries.Keys, Is.EqualTo(["database"]));
+                Assert.That(readyReport.Entries["database"].Tags, Is.EqualTo(["ready"]));
                 Assert.That(liveReport.Entries, Is.Empty);
             }
         }
@@ -167,8 +167,8 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_Check_Propagates_Cancellation()
         {
-            var healthCheck = new EfDbHealthCheck(Substitute.For<IDbContext>(), (dbContext, cancellationToken) => throw new OperationCanceledException());
-            var context = new HealthCheckContext { Registration = new HealthCheckRegistration("test", healthCheck, HealthStatus.Unhealthy, null) };
+            EfDbHealthCheck healthCheck = new(Substitute.For<IDbContext>(), (dbContext, cancellationToken) => throw new OperationCanceledException());
+            HealthCheckContext context = new() { Registration = new HealthCheckRegistration("test", healthCheck, HealthStatus.Unhealthy, null) };
 
             Assert.ThrowsAsync<OperationCanceledException>(() => healthCheck.CheckHealthAsync(context, CancellationToken.None));
         }

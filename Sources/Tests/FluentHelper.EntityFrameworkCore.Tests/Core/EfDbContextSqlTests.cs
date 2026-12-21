@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -67,9 +68,9 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             string name = "Mario";
 
-            var result = _dbContext.FromSql<TestEntity>($"SELECT * FROM Test WHERE Name = {name}").ToList();
+            List<TestEntity> result = _dbContext.FromSql<TestEntity>($"SELECT * FROM Test WHERE Name = {name}").ToList();
 
-            Assert.That(result.Select(e => e.Description), Is.EqualTo(new[] { "red" }));
+            Assert.That(result.Select(e => e.Description), Is.EqualTo(["red"]));
         }
 
         [Test]
@@ -77,12 +78,12 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             string description = "green";
 
-            var result = _dbContext.FromSql<TestEntity>($"SELECT * FROM Test WHERE Description = {description}")
-                .Where(e => e.Name.StartsWith("L"))
+            List<string> result = _dbContext.FromSql<TestEntity>($"SELECT * FROM Test WHERE Description = {description}")
+                .Where(e => e.Name.StartsWith('L'))
                 .Select(e => e.Name)
                 .ToList();
 
-            Assert.That(result, Is.EqualTo(new[] { "Luigi" }));
+            Assert.That(result, Is.EqualTo(["Luigi"]));
         }
 
         [Test]
@@ -99,7 +100,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             string name = "Luigi";
 
-            var result = _dbContext.SqlQuery<TestEntityDto>($"SELECT Name, Description FROM Test WHERE Name = {name}").ToList();
+            List<TestEntityDto> result = _dbContext.SqlQuery<TestEntityDto>($"SELECT Name, Description FROM Test WHERE Name = {name}").ToList();
 
             Assert.That(result, Has.Count.EqualTo(1));
             Assert.That(result[0].Name, Is.EqualTo("Luigi"));
@@ -120,9 +121,9 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_SqlQueryRaw_Maps_ScalarType_WithParameters()
         {
-            var names = _dbContext.SqlQueryRaw<string>("SELECT Name AS Value FROM Test WHERE Description = {0}", "red").ToList();
+            List<string> names = _dbContext.SqlQueryRaw<string>("SELECT Name AS Value FROM Test WHERE Description = {0}", "red").ToList();
 
-            Assert.That(names, Is.EqualTo(new[] { "Mario" }));
+            Assert.That(names, Is.EqualTo(["Mario"]));
         }
 
         [Test]

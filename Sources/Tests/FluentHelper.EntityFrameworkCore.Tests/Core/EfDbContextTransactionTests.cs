@@ -80,7 +80,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             dbContext.ExecuteInTransaction(ctx => ctx.Add(NewEntity("Mario")));
 
             Assert.That(dbContext.IsTransactionOpen(), Is.False);
-            Assert.That(dbContext.QueryNoTracking<TestEntity>().Select(e => e.Name), Is.EqualTo(new[] { "Mario" }));
+            Assert.That(dbContext.QueryNoTracking<TestEntity>().Select(e => e.Name), Is.EqualTo(["Mario"]));
         }
 
         [Test]
@@ -88,7 +88,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             IDbContext dbContext = CreateDbContext();
 
-            var exception = Assert.Throws<InvalidOperationException>(() => dbContext.ExecuteInTransaction(ctx =>
+            InvalidOperationException? exception = Assert.Throws<InvalidOperationException>(() => dbContext.ExecuteInTransaction(ctx =>
             {
                 ctx.Add(NewEntity("Mario"));
                 ctx.SaveChanges();
@@ -122,7 +122,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
 
             Assert.Throws<InvalidOperationException>(() =>
             {
-                using var transaction = dbContext.BeginTransaction();
+                using IDbContextTransaction transaction = dbContext.BeginTransaction();
                 dbContext.Add(NewEntity("Mario"));
                 dbContext.SaveChanges();
             });
@@ -164,7 +164,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             });
 
             Assert.That(attempts, Is.EqualTo(3));
-            Assert.That(dbContext.QueryNoTracking<TestEntity>().Select(e => e.Name), Is.EqualTo(new[] { "attempt 3" }));
+            Assert.That(dbContext.QueryNoTracking<TestEntity>().Select(e => e.Name), Is.EqualTo(["attempt 3"]));
         }
 
         [Test]

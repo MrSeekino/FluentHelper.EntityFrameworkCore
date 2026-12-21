@@ -10,8 +10,8 @@ using NUnit.Framework;
 using NUnit.Framework.Legacy;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Linq;
+using System.Reflection;
 
 namespace FluentHelper.EntityFrameworkCore.Tests.Core
 {
@@ -23,13 +23,13 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             bool funcCalled = false;
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(x => { });
             dbConfig.DbConfiguration.Returns(x => { funcCalled = true; });
 
-            var contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
+            DbContextOptionsBuilder contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
             contextOptBuilder.IsConfigured.Returns(false);
 
             var dbModel = new TestEfDbModel(loggerFactory, dbConfig, new List<IDbMap>());
@@ -41,17 +41,17 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_CreateModel_IsCalled_OnModelCreating()
         {
-            var modelBuilder = Substitute.For<ModelBuilder>();
+            ModelBuilder modelBuilder = Substitute.For<ModelBuilder>();
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(x => { });
 
-            var contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
+            DbContextOptionsBuilder contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
             contextOptBuilder.IsConfigured.Returns(false);
 
-            var dbMap = Substitute.For<IDbMap>();
+            IDbMap dbMap = Substitute.For<IDbMap>();
             dbMap.SetModelBuilder(Arg.Any<ModelBuilder>());
 
             var dbModel = new TestEfDbModel(loggerFactory, dbConfig, new List<IDbMap>() { dbMap });
@@ -66,13 +66,13 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             bool funcCalled = false;
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(x => { });
             dbConfig.DbConfiguration.Returns(x => { funcCalled = true; });
 
-            var contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
+            DbContextOptionsBuilder contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
             contextOptBuilder.IsConfigured.Returns(false);
 
             var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>());
@@ -86,15 +86,15 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             bool funcCalled = false;
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(x => { }).AndDoes(x =>
             {
                 funcCalled = true;
             });
 
-            var contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
+            DbContextOptionsBuilder contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
             contextOptBuilder.IsConfigured.Returns(false);
 
             var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>());
@@ -108,13 +108,13 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         {
             Action<LogLevel, EventId, string> logAction = (x, y, z) => { };
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(x => { });
             dbConfig.LogAction.Returns(logAction);
 
-            var contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
+            DbContextOptionsBuilder contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
             contextOptBuilder.IsConfigured.Returns(false);
 
             var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>());
@@ -127,13 +127,13 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [TestCase(false)]
         public void Verify_EnableSensitiveDataLogging_IsCalledCorrectly(bool enableSensitivityDataLogging)
         {
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(x => { });
             dbConfig.EnableSensitiveDataLogging.Returns(enableSensitivityDataLogging);
 
-            var contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
+            DbContextOptionsBuilder contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
             contextOptBuilder.IsConfigured.Returns(false);
 
             var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>());
@@ -148,17 +148,17 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_CreateModel_WorksProperly()
         {
-            var modelBuilder = Substitute.For<ModelBuilder>();
+            ModelBuilder modelBuilder = Substitute.For<ModelBuilder>();
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(x => { });
 
-            var contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
+            DbContextOptionsBuilder contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
             contextOptBuilder.IsConfigured.Returns(false);
 
-            var dbMap = Substitute.For<IDbMap>();
+            IDbMap dbMap = Substitute.For<IDbMap>();
             dbMap.SetModelBuilder(Arg.Any<ModelBuilder>());
 
             var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>() { dbMap });
@@ -171,17 +171,17 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_CreateModel_Throws_Without_DbProviderConfiguration()
         {
-            var moedlBuilder = Substitute.For<ModelBuilder>();
+            ModelBuilder moedlBuilder = Substitute.For<ModelBuilder>();
 
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(null);
 
-            var contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
+            DbContextOptionsBuilder contextOptBuilder = Substitute.For<DbContextOptionsBuilder>();
             contextOptBuilder.IsConfigured.Returns(false);
 
-            var mockDbMap = Substitute.For<IDbMap>();
+            IDbMap mockDbMap = Substitute.For<IDbMap>();
 
             var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>() { mockDbMap });
             Assert.Throws<InvalidOperationException>(() => dbModel.Configure(contextOptBuilder));
@@ -190,7 +190,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         [Test]
         public void Verify_MigrationsAssembly_IsApplied_ToRelationalProvider()
         {
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(o => o.UseSqlServer("Server=.;Database=Test"));
             dbConfig.MigrationsAssembly.Returns(typeof(EfDbModelTests).Assembly);
 
@@ -199,14 +199,14 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             var dbModel = new EfDbModel(Substitute.For<ILoggerFactory>(), dbConfig, new List<IDbMap>());
             dbModel.Configure(contextOptBuilder);
 
-            var relationalExtension = contextOptBuilder.Options.Extensions.OfType<RelationalOptionsExtension>().Single();
+            RelationalOptionsExtension relationalExtension = contextOptBuilder.Options.Extensions.OfType<RelationalOptionsExtension>().Single();
             Assert.That(relationalExtension.MigrationsAssembly, Is.EqualTo(typeof(EfDbModelTests).Assembly.GetName().Name));
         }
 
         [Test]
         public void Verify_MigrationsAssembly_IsNotChanged_When_NotSpecified()
         {
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(o => o.UseSqlServer("Server=.;Database=Test", s => s.MigrationsAssembly("FromProviderOptions")));
             dbConfig.MigrationsAssembly.Returns((Assembly?)null);
 
@@ -215,14 +215,14 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
             var dbModel = new EfDbModel(Substitute.For<ILoggerFactory>(), dbConfig, new List<IDbMap>());
             dbModel.Configure(contextOptBuilder);
 
-            var relationalExtension = contextOptBuilder.Options.Extensions.OfType<RelationalOptionsExtension>().Single();
+            RelationalOptionsExtension relationalExtension = contextOptBuilder.Options.Extensions.OfType<RelationalOptionsExtension>().Single();
             Assert.That(relationalExtension.MigrationsAssembly, Is.EqualTo("FromProviderOptions"));
         }
 
         [Test]
         public void Verify_MigrationsAssembly_Throws_When_Provider_IsNotRelational()
         {
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(o => { });
             dbConfig.MigrationsAssembly.Returns(typeof(EfDbModelTests).Assembly);
 
@@ -235,21 +235,21 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         public void Verify_ILogger_Receives_ConstantTemplate_Message_And_EventId()
         {
             var logger = new CapturingLogger();
-            var loggerFactory = Substitute.For<ILoggerFactory>();
+            ILoggerFactory loggerFactory = Substitute.For<ILoggerFactory>();
             loggerFactory.CreateLogger(Arg.Any<string>()).Returns(logger);
 
-            var dbConfig = Substitute.For<IDbConfig>();
+            IDbConfig dbConfig = Substitute.For<IDbConfig>();
             dbConfig.DbProvider.Returns(o => o.UseSqlite("Data Source=:memory:"));
             dbConfig.LogAction.Returns((Action<LogLevel, EventId, string>?)null);
 
             using var dbModel = new EfDbModel(loggerFactory, dbConfig, new List<IDbMap>());
             _ = dbModel.Model;
 
-            var contextInitialized = logger.Entries.Single(e => e.EventId.Id == CoreEventId.ContextInitialized.Id);
+            CapturingLogger.Entry contextInitialized = logger.Entries.Single(e => e.EventId.Id == CoreEventId.ContextInitialized.Id);
             Assert.That(contextInitialized.OriginalFormat, Is.EqualTo(EfDbModel.LogMessageTemplate));
             Assert.That(contextInitialized.Message, Does.Contain("initialized 'EfDbModel'"));
             Assert.That(contextInitialized.FormattedMessage, Is.EqualTo(contextInitialized.Message));
-            Assert.That(logger.Entries.Select(e => e.OriginalFormat).Distinct(), Is.EquivalentTo(new[] { EfDbModel.LogMessageTemplate }));
+            Assert.That(logger.Entries.Select(e => e.OriginalFormat).Distinct(), Is.EquivalentTo([EfDbModel.LogMessageTemplate]));
         }
 
         private sealed class CapturingLogger : ILogger
@@ -264,7 +264,7 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
 
             public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
             {
-                var values = state as IReadOnlyList<KeyValuePair<string, object?>> ?? [];
+                IReadOnlyList<KeyValuePair<string, object?>> values = state as IReadOnlyList<KeyValuePair<string, object?>> ?? [];
                 string? Get(string key) => values.FirstOrDefault(v => v.Key == key).Value?.ToString();
 
                 Entries.Add(new Entry(logLevel, eventId, Get("{OriginalFormat}"), Get("Message"), formatter(state, exception)));

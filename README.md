@@ -1,8 +1,9 @@
 # FluentHelper.EntityFrameworkCore
 
-FluentHelper.EntityFrameworkCore is an extension for Code-first EntityFrameworkCore's projects
+FluentHelper.EntityFrameworkCore is an extension for code-first EntityFrameworkCore projects.
 
-They provide some simple interfaces and methods that allows you to make mappings using EF FluentApi and to generate a context with some default useful methods already defined.
+It provides some simple interfaces and methods that allow you to map each entity with the EF Fluent API in its own class,
+and to get a context registered in dependency injection with the most useful methods already defined.
 
 ### Build & Tests Status
 ![Build & Tests](https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/actions/workflows/dotnet.yml/badge.svg)
@@ -10,11 +11,66 @@ They provide some simple interfaces and methods that allows you to make mappings
 ### SonarCloud Scan
 [![SonarCloud](https://sonarcloud.io/images/project_badges/sonarcloud-white.svg)](https://sonarcloud.io/project/overview?id=MrSeekino_FluentHelper.EntityFrameworkCore)
 
-## Latest Version
-The best and quickest way to get the latest release of EntityFramework.FluentHelper is to add it to your project using 
-NuGet (https://www.nuget.org/packages/FluentHelper.EntityFrameworkCore)
+## Packages
+| Package | What it is for |
+|---|---|
+| [FluentHelper.EntityFrameworkCore](https://www.nuget.org/packages/FluentHelper.EntityFrameworkCore) | Core: mappings, context, configuration, migrations, health check |
+| [FluentHelper.EntityFrameworkCore.SqlServer](https://www.nuget.org/packages/FluentHelper.EntityFrameworkCore.SqlServer) | SQL Server provider |
+| [FluentHelper.EntityFrameworkCore.PostgreSql](https://www.nuget.org/packages/FluentHelper.EntityFrameworkCore.PostgreSql) | PostgreSQL provider (Npgsql) |
+| [FluentHelper.EntityFrameworkCore.InMemory](https://www.nuget.org/packages/FluentHelper.EntityFrameworkCore.InMemory) | In-memory context for unit tests |
 
-Alternatively binaries can be builded by opening "FluentHelper.EntityFrameworkCore.sln" available in current repository under [Sources](https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/tree/master/Sources) folder
+The packages target .NET 11 and EntityFrameworkCore 11. Applications on .NET 10 can use the 10.x packages.
+
+## Latest Version
+The best and quickest way to get the latest release of FluentHelper.EntityFrameworkCore is to add it to your project using
+NuGet: install the package of your database provider, which brings the core package with it.
+```
+dotnet add package FluentHelper.EntityFrameworkCore.SqlServer
+```
+
+Alternatively the binaries can be built by opening `FluentHelper.EntityFrameworkCore.slnx`, available in the [Sources](Sources) folder of this repository.
+
+## Getting started
+**Map** each entity in its own class:
+```csharp
+public class CustomerMap : EfDbMap<Customer>
+{
+    public override void Map()
+    {
+        Entity.ToTable("Customers");
+        Entity.HasKey(c => c.Id);
+        Entity.Property(c => c.Name).HasMaxLength(100).IsRequired();
+    }
+}
+```
+
+**Register** the context: all the maps of the assembly are found automatically.
+```csharp
+services.AddFluentDbContext(db => db
+    .WithSqlDbProvider(connectionString)
+    .WithMappingFromAssemblyOf<CustomerMap>());
+```
+
+**Use** it by injecting `IDbContext`:
+```csharp
+public class CustomerService(IDbContext dbContext)
+{
+    public Task<List<Customer>> SearchAsync(string text, CancellationToken cancellationToken)
+        => dbContext.QueryNoTracking<Customer>().Where(c => c.Name.Contains(text)).ToListAsync(cancellationToken);
+
+    public async Task AddAsync(Customer customer, CancellationToken cancellationToken)
+    {
+        await dbContext.AddAsync(customer, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+}
+```
+
+The documentation of all the features (configuration, sql queries, transactions with retry, disconnected entities, health check,
+unit tests with the InMemory provider, debugging) is in the [package readme](Sources/PackageReadme.md), the same shown on NuGet.
+
+## Changelog
+The changes of every version are listed in the [CHANGELOG](CHANGELOG.md).
 
 ## Bug Reports
 If you find any bugs, please report them using the [GitHub issue tracker](https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/issues) with as much details as you can.
@@ -23,14 +79,14 @@ If you find any bugs, please report them using the [GitHub issue tracker](https:
 This software is distributed under the terms of the [MIT License](LICENSE).
 
 ## Examples
-Example projects that uses FluentHelper.EntityFrameworkCore can be found under the [Examples](https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/tree/master/Examples) folder in current repository.
+Example projects that use FluentHelper.EntityFrameworkCore can be found in the [Examples](Examples) folder of this repository.
 
 The examples reference the published NuGet packages, like any application using the library. The version is set once in `Examples/Directory.Packages.props` (`FluentHelperVersion`).
 
 To run them against a version that is not published yet, pack the sources into the local feed of the examples and build them as usual:
 ```
 dotnet pack Sources -c Release -o Examples/LocalPackages
-dotnet build Examples/FluentHelper.EntityFrameworkCore.Example.sln
+dotnet build Examples/FluentHelper.EntityFrameworkCore.Example.slnx
 ```
 The examples use their own package cache (`Examples/.nuget/packages`): when packing again the same version, delete it to pick up the new packages.
 

@@ -19,4 +19,24 @@
 		<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
 	</PropertyGroup>
+
+	<PropertyGroup>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<ChangelogFile>$(MSBuildThisFileDirectory)..\CHANGELOG.md</ChangelogFile>
+		<ChangelogUrl>https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/blob/main/CHANGELOG.md</ChangelogUrl>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Include="$(MSBuildThisFileDirectory)PackageReadme.md" Pack="true" PackagePath="README.md" Visible="false" />
+	</ItemGroup>
+
+	<Target Name="SetPackageReleaseNotesFromChangelog" BeforeTargets="GenerateNuspec">
+		<PropertyGroup>
+			<_ChangelogText Condition="Exists('$(ChangelogFile)')">$([System.IO.File]::ReadAllText('$(ChangelogFile)').Replace('%0D', ''))</_ChangelogText>
+			<_ChangelogSectionPattern>(?s)^.*?\n## \[$([System.Text.RegularExpressions.Regex]::Escape('$(PackageVersion)'))\][^\n]*\n(.*?)(?:\n## \[.*)?$</_ChangelogSectionPattern>
+			<_ChangelogSection Condition="'$(_ChangelogText)' != '' And $([System.Text.RegularExpressions.Regex]::IsMatch('$(_ChangelogText)', '$(_ChangelogSectionPattern)'))">$([System.Text.RegularExpressions.Regex]::Replace('$(_ChangelogText)', '$(_ChangelogSectionPattern)', '$1').Replace('### ', '').Replace('**', '').Replace('`', '').Trim())</_ChangelogSection>
+			<PackageReleaseNotes Condition="'$(_ChangelogSection)' != ''">$(_ChangelogSection)$([System.Environment]::NewLine)$([System.Environment]::NewLine)Full changelog: $(ChangelogUrl)</PackageReleaseNotes>
+			<PackageReleaseNotes Condition="'$(_ChangelogSection)' == ''">Changelog: $(ChangelogUrl)</PackageReleaseNotes>
+		</PropertyGroup>
+	</Target>
 </Project>

@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
+    <File Path="PackageReadme.md" />
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="Tests/FluentHelper.EntityFrameworkCore.Tests/FluentHelper.EntityFrameworkCore.Tests.csproj" />

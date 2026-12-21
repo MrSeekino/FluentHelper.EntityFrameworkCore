@@ -1,0 +1,22 @@
+# Line endings: text files are stored in the repository with LF and checked out with the line ending
+# of the system (CRLF on Windows, LF on Linux and macOS), whatever the core.autocrlf setting of who clones it.
+* text=auto
+
+# Files that need a fixed line ending
+*.sh     text eol=lf
+*.cmd    text eol=crlf
+*.bat    text eol=crlf
+
+# Better hunk headers in diffs
+*.cs     text diff=csharp
+*.md     text diff=markdown
+
+# Binary files
+*.png    binary
+*.jpg    binary
+*.ico    binary
+*.snk    binary
+*.dll    binary
+*.pdb    binary
+*.nupkg  binary
+*.snupkg binary

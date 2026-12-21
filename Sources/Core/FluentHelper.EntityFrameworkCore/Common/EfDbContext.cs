@@ -129,9 +129,24 @@ namespace FluentHelper.EntityFrameworkCore.Common
             return GetContext().Set<T>().AsQueryable().AsNoTracking();
         }
 
-        public IQueryable<T> QueryRaw<T>(string sqlQuery, params object[] parameters) where T : class
+        public IQueryable<T> FromSql<T>(FormattableString sqlQuery) where T : class
+        {
+            return GetContext().Set<T>().FromSql(sqlQuery);
+        }
+
+        public IQueryable<T> FromSqlRaw<T>(string sqlQuery, params object[] parameters) where T : class
         {
             return GetContext().Set<T>().FromSqlRaw(sqlQuery, parameters);
+        }
+
+        public IQueryable<T> SqlQuery<T>(FormattableString sqlQuery)
+        {
+            return GetContext().Database.SqlQuery<T>(sqlQuery);
+        }
+
+        public IQueryable<T> SqlQueryRaw<T>(string sqlQuery, params object[] parameters)
+        {
+            return GetContext().Database.SqlQueryRaw<T>(sqlQuery, parameters);
         }
 
         public void Add<T>(T inputData) where T : class
@@ -217,6 +232,16 @@ namespace FluentHelper.EntityFrameworkCore.Common
         public async Task<int> ExecuteSqlRawAsync(string sqlQuery, CancellationToken cancellationToken = default)
         {
             return await GetContext().Database.ExecuteSqlRawAsync(sqlQuery, cancellationToken).ConfigureAwait(false);
+        }
+
+        public int ExecuteSql(FormattableString sqlQuery)
+        {
+            return GetContext().Database.ExecuteSql(sqlQuery);
+        }
+
+        public async Task<int> ExecuteSqlAsync(FormattableString sqlQuery, CancellationToken cancellationToken = default)
+        {
+            return await GetContext().Database.ExecuteSqlAsync(sqlQuery, cancellationToken).ConfigureAwait(false);
         }
 
         public void SetCommandTimeout(TimeSpan timeout)

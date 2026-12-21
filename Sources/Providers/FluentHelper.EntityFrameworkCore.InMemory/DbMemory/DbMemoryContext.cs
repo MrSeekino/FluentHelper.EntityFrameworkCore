@@ -39,6 +39,10 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
             _fakeContext.When(x => x.ExecuteSqlRaw(Arg.Any<string>(), Arg.Any<object[]>())).Throw(x => new NotSupportedException("ExecuteSqlRaw is not supported"));
             _fakeContext.When(x => x.ExecuteSqlRawAsync(Arg.Any<string>(), Arg.Any<IEnumerable<object>>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("ExecuteSqlRawAsync is not supported"));
             _fakeContext.When(x => x.ExecuteSqlRawAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("ExecuteSqlRawAsync is not supported"));
+            _fakeContext.When(x => x.ExecuteSql(Arg.Any<FormattableString>())).Throw(x => new NotSupportedException("ExecuteSql is not supported"));
+            _fakeContext.When(x => x.ExecuteSqlAsync(Arg.Any<FormattableString>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("ExecuteSqlAsync is not supported"));
+            _fakeContext.When(x => x.SqlQuery<Arg.AnyType>(Arg.Any<FormattableString>())).Throw(x => new NotSupportedException("SqlQuery is not supported"));
+            _fakeContext.When(x => x.SqlQueryRaw<Arg.AnyType>(Arg.Any<string>(), Arg.Any<object[]>())).Throw(x => new NotSupportedException("SqlQueryRaw is not supported"));
 
             _fakeContext.CanConnect().Returns(true);
             _fakeContext.CanConnectAsync(Arg.Any<CancellationToken>()).Returns(true);
@@ -134,7 +138,8 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
         {
             _dataMemoryDict.Add(typeof(T), new DbDataMemory<T>(initialData));
 
-            _fakeContext.When(x => x.QueryRaw<T>(Arg.Any<string>(), Arg.Any<object[]>())).Throw(x => new NotSupportedException("QueryRaw is not supported"));
+            _fakeContext.When(x => x.FromSqlRaw<T>(Arg.Any<string>(), Arg.Any<object[]>())).Throw(x => new NotSupportedException("FromSqlRaw is not supported"));
+            _fakeContext.When(x => x.FromSql<T>(Arg.Any<FormattableString>())).Throw(x => new NotSupportedException("FromSql is not supported"));
             _fakeContext.When(x => x.ExecuteOnDatabase(Arg.Any<Func<DatabaseFacade, T>>())).Throw(x => new NotSupportedException("ExecuteOnDatabase is not supported"));
             _fakeContext.When(x => x.ExecuteDelete(Arg.Any<Expression<Func<T, bool>>>())).Throw(x => new NotSupportedException("ExecuteDelete is not supported"));
             _fakeContext.When(x => x.ExecuteDeleteAsync(Arg.Any<Expression<Func<T, bool>>>(), Arg.Any<CancellationToken>())).Throw(x => new NotSupportedException("ExecuteDeleteAsync is not supported"));

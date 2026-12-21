@@ -81,6 +81,16 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
         /// <typeparam name="T"></typeparam>
         /// <returns></returns>
         IQueryable<T> QueryNoTracking<T>() where T : class;
+
+        /// <summary>
+        /// Get an IQueryable for the specified T Model using an interpolated sql query.
+        /// The interpolated values are sent as database parameters, so they are safe from sql injection:
+        /// FromSql&lt;Person&gt;($"SELECT * FROM People WHERE Name = {name}")
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="sqlQuery">the interpolated query</param>
+        /// <returns></returns>
+        IQueryable<T> FromSql<T>(FormattableString sqlQuery) where T : class;
         /// <summary>
         /// Get an IQueryable for the specified T Model using the specified query
         /// </summary>
@@ -88,7 +98,26 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
         /// <param name="sqlQuery"></param>
         /// <param name="parameters"></param>
         /// <returns></returns>
-        IQueryable<T> QueryRaw<T>(string sqlQuery, params object[] parameters) where T : class;
+        IQueryable<T> FromSqlRaw<T>(string sqlQuery, params object[] parameters) where T : class;
+
+        /// <summary>
+        /// Execute an interpolated sql query returning a type that is not mapped in the model (a dto or a scalar type).
+        /// The interpolated values are sent as database parameters, so they are safe from sql injection.
+        /// For scalar types the returned column must be named 'Value': SqlQuery&lt;int&gt;($"SELECT COUNT(*) AS Value FROM People")
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="sqlQuery">the interpolated query</param>
+        /// <returns></returns>
+        IQueryable<T> SqlQuery<T>(FormattableString sqlQuery);
+        /// <summary>
+        /// Execute a raw sql query returning a type that is not mapped in the model (a dto or a scalar type).
+        /// For scalar types the returned column must be named 'Value'
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="sqlQuery">the query template</param>
+        /// <param name="parameters">the parameters for the query template</param>
+        /// <returns></returns>
+        IQueryable<T> SqlQueryRaw<T>(string sqlQuery, params object[] parameters);
 
         /// <summary>
         /// Add an item to the current DbContext
@@ -214,6 +243,23 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
         Task<int> ExecuteSqlRawAsync(string sqlQuery, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Execute an interpolated sql command against the database.
+        /// The interpolated values are sent as database parameters, so they are safe from sql injection:
+        /// ExecuteSql($"UPDATE People SET Name = {name} WHERE Id = {id}")
+        /// </summary>
+        /// <param name="sqlQuery">the interpolated command</param>
+        /// <returns>the number of affected rows</returns>
+        int ExecuteSql(FormattableString sqlQuery);
+        /// <summary>
+        /// Execute an interpolated sql command against the database.
+        /// The interpolated values are sent as database parameters, so they are safe from sql injection
+        /// </summary>
+        /// <param name="sqlQuery">the interpolated command</param>
+        /// <param name="cancellationToken"></param>
+        /// <returns>the number of affected rows</returns>
+        Task<int> ExecuteSqlAsync(FormattableString sqlQuery, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Set the timeout for the next commands

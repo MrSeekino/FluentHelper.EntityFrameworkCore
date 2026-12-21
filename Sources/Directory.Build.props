@@ -1,9 +1,11 @@
 <Project>
 	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<LangVersion>15.0</LangVersion>
 		<Company>Andrea Pittaluga</Company>
 		<Authors>Andrea Pittaluga</Authors>
 		<Copyright>Copyright © 2026 Andrea Pittaluga</Copyright>
-		<FileVersion>10.0.0</FileVersion>
-		<Version>10.0.0</Version>
+		<FileVersion>11.0.0</FileVersion>
+		<Version>11.0.0</Version>
 	</PropertyGroup>
 </Project>

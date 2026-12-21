@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Core/FluentHelper.EntityFrameworkCore/FluentHelper.EntityFrameworkCore.csproj" />
+  </Folder>
+  <Folder Name="/Providers/">
+    <Project Path="Providers/FluentHelper.EntityFrameworkCore.InMemory/FluentHelper.EntityFrameworkCore.InMemory.csproj" />
+    <Project Path="Providers/FluentHelper.EntityFrameworkCore.PostgreSql/FluentHelper.EntityFrameworkCore.PostgreSql.csproj" />
+    <Project Path="Providers/FluentHelper.EntityFrameworkCore.SqlServer/FluentHelper.EntityFrameworkCore.SqlServer.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/FluentHelper.EntityFrameworkCore.Tests/FluentHelper.EntityFrameworkCore.Tests.csproj" />
+  </Folder>
+</Solution>

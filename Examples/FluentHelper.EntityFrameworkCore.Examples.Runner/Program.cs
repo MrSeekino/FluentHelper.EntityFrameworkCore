@@ -1,6 +1,8 @@
 ﻿using FluentHelper.EntityFrameworkCore.Common;
 using FluentHelper.EntityFrameworkCore.Examples.Mappings;
+using FluentHelper.EntityFrameworkCore.Examples.Migrations;
 using FluentHelper.EntityFrameworkCore.Examples.Repositories;
+using FluentHelper.EntityFrameworkCore.Interfaces;
 using FluentHelper.EntityFrameworkCore.PostgreSql;
 using FluentHelper.EntityFrameworkCore.SqlServer;
 using Microsoft.Extensions.Configuration;
@@ -56,25 +58,53 @@ namespace FluentHelper.EntityFrameworkCore.Examples.Runner
         {
             IServiceCollection serviceCollection = new ServiceCollection();
 
+            serviceCollection.AddLogging();
             serviceCollection.AddFluentDbContext(dbConfigBuilder =>
             {
                 if (providerChoice == ProviderChoice.SqlServer)
                     dbConfigBuilder.WithSqlDbProvider(Configuration.GetConnectionString("FluentHelperExampleConnectionStringSqlServer")!)
-                            .WithLogAction((logLevel, eventId, message) => Console.WriteLine($"{logLevel} | {eventId}: {message}"), true)
+                            .WithLogAction((logLevel, eventId, message) => Console.WriteLine($"{logLevel} | {eventId}: {message}"))
                             .WithLazyLoadingProxies()
                             .WithMappingFromAssemblyOf<TestDataMap>();
 
                 if (providerChoice == ProviderChoice.PostgreSql)
                     dbConfigBuilder.WithPostgreSqlProvider(Configuration.GetConnectionString("FluentHelperExampleConnectionStringPostgreSql")!)
-                            .WithLogAction((logLevel, eventId, message) => Console.WriteLine($"{logLevel} | {eventId}: {message}"), true)
+                            .WithLogAction((logLevel, eventId, message) => Console.WriteLine($"{logLevel} | {eventId}: {message}"))
                             .WithLazyLoadingProxies()
-                            .WithMappingFromAssemblyOf<TestDataMap>();
+                            .WithMappingFromAssemblyOf<TestDataMap>()
+                            .WithMigrationsAssemblyOf<ExampleDesignTimeContextFactory>();
             });
 
             serviceCollection.AddSingleton<TestDataRepository, TestDataRepository>();
             serviceCollection.AddSingleton<ExampleRunner, ExampleRunner>();
 
             ServiceProvider = serviceCollection.BuildServiceProvider();
+
+            if (providerChoice == ProviderChoice.PostgreSql)
+                OfferToApplyMigrations();
+        }
+
+        private void OfferToApplyMigrations()
+        {
+            using (IDbContext dbContext = ServiceProvider!.GetRequiredService<IDbContext>())
+            {
+                var pendingMigrations = dbContext.GetPendingMigrations();
+                if (pendingMigrations.Count == 0)
+                {
+                    Console.WriteLine("The database is up to date, no pending migrations. Press any key to continue");
+                    Console.ReadLine();
+                    return;
+                }
+
+                Console.WriteLine($"Pending migrations: {string.Join(", ", pendingMigrations)}");
+                Console.WriteLine("Apply them now? (y/n)");
+
+                if (string.Equals(Console.ReadLine(), "y", StringComparison.OrdinalIgnoreCase))
+                {
+                    dbContext.Migrate();
+                    Console.WriteLine("Migrations applied");
+                }
+            }
         }
     }
 }

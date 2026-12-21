@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Needed only for the 'dotnet ef' tools, it is not a runtime dependency -->
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Sources\Providers\FluentHelper.EntityFrameworkCore.PostgreSql\FluentHelper.EntityFrameworkCore.PostgreSql.csproj" />
+		<ProjectReference Include="..\FluentHelper.EntityFrameworkCore.Examples.Mappings\FluentHelper.EntityFrameworkCore.Examples.Mappings.csproj" />
+	</ItemGroup>
+
+</Project>

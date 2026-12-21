@@ -1,0 +1,38 @@
+# PostgreSql database to try the Runner example with the migrations of the Examples.Migrations project.
+#
+# Usage (from the Examples folder):
+#   docker compose up -d        start the database (first time: creates the empty FluentHelperExample database)
+#   run the Runner, choose "2. Postgres" and answer "y" to apply the pending migrations
+#   docker compose down         stop the database, keeping the data
+#   docker compose down -v      stop the database and delete the data (next run starts from an empty database)
+#
+# User, password, database and port are the ones of the Runner's appsettings.json
+# (FluentHelperExampleConnectionStringPostgreSql). The tables are created by the migrations,
+# so CreateTestTablesScript_PostgreSql.sql must NOT be run on this database.
+#
+# Migrations can also be applied without the Runner, from the Examples.Migrations folder:
+#   dotnet ef database update --context EfDbModel
+
+name: fluenthelper-example
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: fluenthelper-example-postgres
+    environment:
+      POSTGRES_USER: fluenthelperexample
+      POSTGRES_PASSWORD: "fhe2k23!"
+      POSTGRES_DB: FluentHelperExample
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fluenthelperexample -d FluentHelperExample"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

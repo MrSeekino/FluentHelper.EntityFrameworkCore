@@ -1,0 +1,28 @@
+name: Examples
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    name: Build and test the examples
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 11.0.x
+    - name: Pack the sources into the local feed of the examples
+      run: |
+        version="$(dotnet msbuild Sources/Core/FluentHelper.EntityFrameworkCore/FluentHelper.EntityFrameworkCore.csproj -getProperty:Version)-ci.$GITHUB_RUN_NUMBER"
+        echo "FLUENTHELPER_VERSION=$version" >> "$GITHUB_ENV"
+        dotnet pack Sources -c Release -o Examples/LocalPackages -p:Version="$version"
+    - name: Build
+      working-directory: ./Examples
+      run: dotnet build FluentHelper.EntityFrameworkCore.Example.slnx -c Release -p:FluentHelperVersion="$FLUENTHELPER_VERSION"
+    - name: Test
+      working-directory: ./Examples
+      run: dotnet test --solution FluentHelper.EntityFrameworkCore.Example.slnx -c Release --no-build
+ 

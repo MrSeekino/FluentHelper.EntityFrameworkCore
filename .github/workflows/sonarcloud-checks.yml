@@ -56,7 +56,11 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         shell: powershell
         run: |
+          # PowerShell doesn't stop when a program fails: check the exit code of each one, or a failing build or test would go unnoticed
           .sonar\scanner\dotnet-sonarscanner begin /k:"MrSeekino_FluentHelper.EntityFrameworkCore" /o:"mrseekino" /d:sonar.token="${{ secrets.SONAR_TOKEN }}" /d:sonar.host.url="https://sonarcloud.io" /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .dotnetcoverage\dotnet-coverage collect "dotnet test" -f xml -o "coverage.xml"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .sonar\scanner\dotnet-sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"

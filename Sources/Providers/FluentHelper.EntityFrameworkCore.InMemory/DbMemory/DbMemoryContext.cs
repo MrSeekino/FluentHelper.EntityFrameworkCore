@@ -47,16 +47,8 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
             _fakeContext.CanConnect().Returns(true);
             _fakeContext.CanConnectAsync(Arg.Any<CancellationToken>()).Returns(true);
 
-            _fakeContext.When(x => x.SaveChanges()).Do(x =>
-            {
-                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
-                    dataMemory.Value.SaveChanges();
-            });
-            _fakeContext.When(x => x.SaveChangesAsync(Arg.Any<CancellationToken>())).Do(x =>
-            {
-                foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
-                    dataMemory.Value.SaveChanges();
-            });
+            _fakeContext.SaveChanges().Returns(x => SaveAllChanges());
+            _fakeContext.SaveChangesAsync(Arg.Any<CancellationToken>()).Returns(x => Task.FromResult(SaveAllChanges()));
 
             _fakeContext.IsTransactionOpen().Returns(x => _hasActiveTransaction);
             _fakeContext.When(x => x.BeginTransaction()).Do(x =>
@@ -192,9 +184,18 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
                 _fakeContext.RollbackTransaction();
         }
 
-        public void AddSupportTo<T>(IEnumerable<T>? initialData = null) where T : class
+        private int SaveAllChanges()
         {
-            _dataMemoryDict.Add(typeof(T), new DbDataMemory<T>(initialData));
+            int savedItems = 0;
+            foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
+                savedItems += dataMemory.Value.SaveChanges();
+
+            return savedItems;
+        }
+
+        public void AddSupportTo<T>(IEnumerable<T>? initialData = null, Func<T, object?>? keySelector = null) where T : class
+        {
+            _dataMemoryDict.Add(typeof(T), new DbDataMemory<T>(initialData, keySelector));
 
             _fakeContext.When(x => x.FromSqlRaw<T>(Arg.Any<string>(), Arg.Any<object[]>())).Throw(x => new NotSupportedException("FromSqlRaw is not supported"));
             _fakeContext.When(x => x.FromSql<T>(Arg.Any<FormattableString>())).Throw(x => new NotSupportedException("FromSql is not supported"));
@@ -239,6 +240,34 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
                 IEnumerable<T> argData = x.Arg<IEnumerable<T>>();
                 ((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).RemoveRange(argData);
             });
+
+            _fakeContext.When(x => x.Update(Arg.Any<T>())).Do(x =>
+            {
+                T argData = x.Arg<T>();
+                ((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).Update(argData);
+            });
+            _fakeContext.When(x => x.UpdateRange(Arg.Any<IEnumerable<T>>())).Do(x =>
+            {
+                IEnumerable<T> argData = x.Arg<IEnumerable<T>>();
+                ((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).UpdateRange(argData);
+            });
+
+            _fakeContext.When(x => x.Attach(Arg.Any<T>())).Do(x =>
+            {
+                T argData = x.Arg<T>();
+                ((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).Attach(argData);
+            });
+            _fakeContext.When(x => x.AttachRange(Arg.Any<IEnumerable<T>>())).Do(x =>
+            {
+                IEnumerable<T> argData = x.Arg<IEnumerable<T>>();
+                ((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).AttachRange(argData);
+            });
+
+            _fakeContext.When(x => x.Entry(Arg.Any<T>())).Throw(x => new NotSupportedException("Entry is not supported"));
+
+            _fakeContext.Find<T>(Arg.Any<object[]>()).Returns(x => ((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).Find(x.Arg<object[]>()));
+            _fakeContext.FindAsync<T>(Arg.Any<object>(), Arg.Any<CancellationToken>()).Returns(x => Task.FromResult(((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).Find([x.ArgAt<object>(0)])));
+            _fakeContext.FindAsync<T>(Arg.Any<object[]>(), Arg.Any<CancellationToken>()).Returns(x => Task.FromResult(((IDbDataMemory<T>)_dataMemoryDict[typeof(T)]).Find(x.ArgAt<object[]>(0))));
         }
 
         public void AddSupportToExecuteOnDatabase<T>(DatabaseFacade databaseFacade, Action<T> callBackFunc)

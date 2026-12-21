@@ -20,5 +20,13 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
 
         void Remove(T input);
         void RemoveRange(IEnumerable<T> inputList);
+
+        void Update(T input);
+        void UpdateRange(IEnumerable<T> inputList);
+
+        void Attach(T input);
+        void AttachRange(IEnumerable<T> inputList);
+
+        T? Find(object?[] keyValues);
     }
 }

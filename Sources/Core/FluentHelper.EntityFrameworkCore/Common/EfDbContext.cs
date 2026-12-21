@@ -1,5 +1,6 @@
 ﻿using FluentHelper.EntityFrameworkCore.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -237,6 +238,46 @@ namespace FluentHelper.EntityFrameworkCore.Common
         public void RemoveRange<T>(IEnumerable<T> inputData) where T : class
         {
             GetContext().Set<T>().RemoveRange(inputData);
+        }
+
+        public void Update<T>(T inputData) where T : class
+        {
+            GetContext().Set<T>().Update(inputData);
+        }
+
+        public void UpdateRange<T>(IEnumerable<T> inputData) where T : class
+        {
+            GetContext().Set<T>().UpdateRange(inputData);
+        }
+
+        public void Attach<T>(T inputData) where T : class
+        {
+            GetContext().Set<T>().Attach(inputData);
+        }
+
+        public void AttachRange<T>(IEnumerable<T> inputData) where T : class
+        {
+            GetContext().Set<T>().AttachRange(inputData);
+        }
+
+        public EntityEntry<T> Entry<T>(T inputData) where T : class
+        {
+            return GetContext().Entry(inputData);
+        }
+
+        public T? Find<T>(params object[] keyValues) where T : class
+        {
+            return GetContext().Set<T>().Find(keyValues);
+        }
+
+        public async Task<T?> FindAsync<T>(object keyValue, CancellationToken cancellationToken = default) where T : class
+        {
+            return await GetContext().Set<T>().FindAsync([keyValue], cancellationToken).ConfigureAwait(false);
+        }
+
+        public async Task<T?> FindAsync<T>(object[] keyValues, CancellationToken cancellationToken = default) where T : class
+        {
+            return await GetContext().Set<T>().FindAsync(keyValues, cancellationToken).ConfigureAwait(false);
         }
 
         public int SaveChanges()

@@ -27,7 +27,7 @@ namespace FluentHelper.EntityFrameworkCore.Common
 
         public void SetModelBuilder(ModelBuilder modelBuilder)
         {
-            if (_modelBuilder != null)
+            if (ReferenceEquals(_modelBuilder, modelBuilder))
                 throw new InvalidOperationException("ModelBuilder cannot be set twice");
 
             _modelBuilder = modelBuilder;

@@ -100,14 +100,31 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         }
 
         [Test]
-        public void Verify_SameConfiguration_Shares_TheModel()
+        public void Verify_ModelCacheKey_Depends_On_TheConfiguration()
         {
             IDbContext dbContext = CreateDbContext(b => b.WithConventions(c => c.Properties<string>().HaveMaxLength(50)));
+            IDbContext otherDbContext = CreateDbContext(b => b.WithConventions(c => c.Properties<string>().HaveMaxLength(50)));
 
-            IModel firstModel = dbContext.GetContext().Model;
-            IModel secondModel = dbContext.CreateNewContext().Model;
+            var modelCacheKeyFactory = new EfDbModelCacheKeyFactory();
+            object key = modelCacheKeyFactory.Create(dbContext.GetContext(), false);
 
-            Assert.That(secondModel, Is.SameAs(firstModel));
+            Assert.That(modelCacheKeyFactory.Create(dbContext.CreateNewContext(), false), Is.EqualTo(key));
+            Assert.That(modelCacheKeyFactory.Create(otherDbContext.GetContext(), false), Is.Not.EqualTo(key));
+            Assert.That(modelCacheKeyFactory.Create(dbContext.GetContext(), true), Is.Not.EqualTo(key));
+        }
+
+        [Test]
+        public void Verify_Model_Can_Be_Built_Again_With_TheSame_Maps()
+        {
+            // with many configurations EntityFramework does not keep every model in its cache and builds them again,
+            // applying the same map instances to a new ModelBuilder
+            for (int i = 0; i < 150; i++)
+            {
+                IDbContext dbContext = CreateDbContext(b => { });
+
+                Assert.That(dbContext.GetContext().Model.FindEntityType(typeof(TestEntity)), Is.Not.Null);
+                Assert.That(dbContext.CreateNewContext().Model.FindEntityType(typeof(TestEntity)), Is.Not.Null);
+            }
         }
 
         [Test]

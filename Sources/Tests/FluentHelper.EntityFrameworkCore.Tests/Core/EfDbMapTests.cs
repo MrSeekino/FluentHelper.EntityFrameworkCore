@@ -36,6 +36,19 @@ namespace FluentHelper.EntityFrameworkCore.Tests.Core
         }
 
         [Test]
+        public void Verify_SetModelBuilder_Replaces_With_A_New_ModelBuilder()
+        {
+            var firstModelBuilder = Substitute.For<ModelBuilder>();
+            var secondModelBuilder = Substitute.For<ModelBuilder>();
+
+            var testEntityMap = new TestEntityMap();
+            testEntityMap.SetModelBuilder(firstModelBuilder);
+            testEntityMap.SetModelBuilder(secondModelBuilder);
+
+            ClassicAssert.AreSame(secondModelBuilder, testEntityMap.GetModelBuilder());
+        }
+
+        [Test]
         public void Verify_GetModelBuilder_Throws_When_Null()
         {
             var modelBuilder = Substitute.For<ModelBuilder>();

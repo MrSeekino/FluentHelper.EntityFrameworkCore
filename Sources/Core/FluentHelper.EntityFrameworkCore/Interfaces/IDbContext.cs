@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -212,6 +213,68 @@ namespace FluentHelper.EntityFrameworkCore.Interfaces
         /// <typeparam name="T"></typeparam>
         /// <param name="inputData">the items to be removed</param>
         void RemoveRange<T>(IEnumerable<T> inputData) where T : class;
+
+        /// <summary>
+        /// Mark an item as modified, e.g. an item received from outside the context with its key set: all its properties are updated on SaveChanges
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="inputData">the item to be updated</param>
+        void Update<T>(T inputData) where T : class;
+        /// <summary>
+        /// Mark a set of items as modified: all their properties are updated on SaveChanges
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="inputData">the items to be updated</param>
+        void UpdateRange<T>(IEnumerable<T> inputData) where T : class;
+
+        /// <summary>
+        /// Start tracking an item as unchanged, e.g. an item received from outside the context with its key set:
+        /// only the properties modified afterwards are updated on SaveChanges
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="inputData">the item to be attached</param>
+        void Attach<T>(T inputData) where T : class;
+        /// <summary>
+        /// Start tracking a set of items as unchanged: only the properties modified afterwards are updated on SaveChanges
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="inputData">the items to be attached</param>
+        void AttachRange<T>(IEnumerable<T> inputData) where T : class;
+
+        /// <summary>
+        /// Get the change tracking information of an item: its state, the original and current values of its properties
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="inputData">the item</param>
+        /// <returns></returns>
+        EntityEntry<T> Entry<T>(T inputData) where T : class;
+
+        /// <summary>
+        /// Find an item by its key: it is returned from the tracked items if present, otherwise it is read from the database.
+        /// Returns null if not found. For composite keys pass the values in the order of the key properties
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="keyValues">the values of the key</param>
+        /// <returns></returns>
+        T? Find<T>(params object[] keyValues) where T : class;
+        /// <summary>
+        /// Find an item by its key: it is returned from the tracked items if present, otherwise it is read from the database.
+        /// Returns null if not found
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="keyValue">the value of the key</param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        Task<T?> FindAsync<T>(object keyValue, CancellationToken cancellationToken = default) where T : class;
+        /// <summary>
+        /// Find an item by its composite key: it is returned from the tracked items if present, otherwise it is read from the database.
+        /// Returns null if not found
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="keyValues">the values of the key, in the order of the key properties</param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        Task<T?> FindAsync<T>(object[] keyValues, CancellationToken cancellationToken = default) where T : class;
 
         /// <summary>
         /// Save current tracked changes on the database

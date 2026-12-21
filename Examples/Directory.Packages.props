@@ -1,0 +1,26 @@
+<Project>
+
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		<FluentHelperVersion>11.0.0</FluentHelperVersion>
+	</PropertyGroup>
+
+	<ItemGroup Label="FluentHelper">
+		<PackageVersion Include="FluentHelper.EntityFrameworkCore" Version="$(FluentHelperVersion)" />
+		<PackageVersion Include="FluentHelper.EntityFrameworkCore.InMemory" Version="$(FluentHelperVersion)" />
+		<PackageVersion Include="FluentHelper.EntityFrameworkCore.PostgreSql" Version="$(FluentHelperVersion)" />
+		<PackageVersion Include="FluentHelper.EntityFrameworkCore.SqlServer" Version="$(FluentHelperVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+		<PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
+	</ItemGroup>
+
+	<ItemGroup Label="Tests">
+		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+		<PackageVersion Include="xunit.v3" Version="4.0.4" />
+	</ItemGroup>
+
+</Project>

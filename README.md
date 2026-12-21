@@ -25,6 +25,15 @@ This software is distributed under the terms of the [MIT License](LICENSE).
 ## Examples
 Example projects that uses FluentHelper.EntityFrameworkCore can be found under the [Examples](https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/tree/master/Examples) folder in current repository.
 
+The examples reference the published NuGet packages, like any application using the library. The version is set once in `Examples/Directory.Packages.props` (`FluentHelperVersion`).
+
+To run them against a version that is not published yet, pack the sources into the local feed of the examples and build them as usual:
+```
+dotnet pack Sources -c Release -o Examples/LocalPackages
+dotnet build Examples/FluentHelper.EntityFrameworkCore.Example.sln
+```
+The examples use their own package cache (`Examples/.nuget/packages`): when packing again the same version, delete it to pick up the new packages.
+
 ## Migrations
 EntityFrameworkCore migrations are supported, both with the `dotnet ef` tools and at runtime.
 

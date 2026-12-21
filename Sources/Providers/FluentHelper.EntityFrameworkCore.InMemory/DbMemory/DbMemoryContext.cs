@@ -58,7 +58,7 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
                     dataMemory.Value.SaveChanges();
             });
 
-            _fakeContext.IsTransactionOpen().Returns(_hasActiveTransaction);
+            _fakeContext.IsTransactionOpen().Returns(x => _hasActiveTransaction);
             _fakeContext.When(x => x.BeginTransaction()).Do(x =>
             {
                 if (_hasActiveTransaction)
@@ -132,6 +132,64 @@ namespace FluentHelper.EntityFrameworkCore.InMemory.DbMemory
                 foreach (KeyValuePair<Type, IDbDataMemory> dataMemory in _dataMemoryDict)
                     dataMemory.Value.CommitTransaction();
             });
+
+            _fakeContext.When(x => x.ExecuteInTransaction(Arg.Any<Action<IDbContext>>())).Do(x =>
+            {
+                Action<IDbContext> operation = x.Arg<Action<IDbContext>>();
+                ArgumentNullException.ThrowIfNull(operation);
+
+                ExecuteInTransaction(() => operation(_fakeContext));
+            });
+            _fakeContext.ExecuteInTransactionAsync(Arg.Any<Func<IDbContext, CancellationToken, Task>>(), Arg.Any<CancellationToken>()).Returns(x =>
+            {
+                Func<IDbContext, CancellationToken, Task> operation = x.Arg<Func<IDbContext, CancellationToken, Task>>();
+                ArgumentNullException.ThrowIfNull(operation);
+
+                CancellationToken cancellationToken = x.Arg<CancellationToken>();
+                return ExecuteInTransactionAsync(() => operation(_fakeContext, cancellationToken));
+            });
+        }
+
+        private void ExecuteInTransaction(Action operation)
+        {
+            _fakeContext.BeginTransaction();
+
+            try
+            {
+                operation();
+
+                _fakeContext.SaveChanges();
+                _fakeContext.CommitTransaction();
+            }
+            catch
+            {
+                RollbackIfOpen();
+                throw;
+            }
+        }
+
+        private async Task ExecuteInTransactionAsync(Func<Task> operation)
+        {
+            _fakeContext.BeginTransaction();
+
+            try
+            {
+                await operation().ConfigureAwait(false);
+
+                _fakeContext.SaveChanges();
+                _fakeContext.CommitTransaction();
+            }
+            catch
+            {
+                RollbackIfOpen();
+                throw;
+            }
+        }
+
+        private void RollbackIfOpen()
+        {
+            if (_hasActiveTransaction)
+                _fakeContext.RollbackTransaction();
         }
 
         public void AddSupportTo<T>(IEnumerable<T>? initialData = null) where T : class

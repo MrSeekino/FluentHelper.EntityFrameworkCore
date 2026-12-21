@@ -119,6 +119,66 @@ namespace FluentHelper.EntityFrameworkCore.Common
             await GetContext().Database.CurrentTransaction!.CommitAsync(cancellationToken);
         }
 
+        public void ExecuteInTransaction(Action<IDbContext> operation)
+        {
+            ArgumentNullException.ThrowIfNull(operation);
+
+            DbContext dbContext = GetContextForTransactionalOperation();
+            bool isRetry = false;
+
+            dbContext.Database.CreateExecutionStrategy().Execute(() =>
+            {
+                if (isRetry)
+                    dbContext.ChangeTracker.Clear();
+                isRetry = true;
+
+                using (IDbContextTransaction transaction = dbContext.Database.BeginTransaction())
+                {
+                    operation(this);
+
+                    dbContext.SaveChanges();
+                    transaction.Commit();
+                }
+            });
+        }
+
+        public async Task ExecuteInTransactionAsync(Func<IDbContext, CancellationToken, Task> operation, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(operation);
+
+            DbContext dbContext = GetContextForTransactionalOperation();
+            bool isRetry = false;
+
+            await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async token =>
+            {
+                if (isRetry)
+                    dbContext.ChangeTracker.Clear();
+                isRetry = true;
+
+                await using (IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(token).ConfigureAwait(false))
+                {
+
+                    await operation(this, token).ConfigureAwait(false);
+
+                    await dbContext.SaveChangesAsync(token).ConfigureAwait(false);
+                    await transaction.CommitAsync(token).ConfigureAwait(false);
+                }
+            }, cancellationToken).ConfigureAwait(false);
+        }
+
+        private DbContext GetContextForTransactionalOperation()
+        {
+            DbContext dbContext = GetContext();
+
+            if (dbContext.Database.CurrentTransaction != null)
+                throw new InvalidOperationException("A transaction is already open: commit or rollback it before executing an operation in a new transaction");
+
+            if (dbContext.ChangeTracker.HasChanges())
+                throw new InvalidOperationException("There are changes not yet saved: save or discard them before executing an operation in a transaction");
+
+            return dbContext;
+        }
+
         public IQueryable<T> Query<T>() where T : class
         {
             return GetContext().Set<T>().AsQueryable();

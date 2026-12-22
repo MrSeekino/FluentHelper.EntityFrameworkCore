@@ -5,6 +5,8 @@
 		<Nullable>enable</Nullable>
 		<PackageId>FluentHelper.EntityFrameworkCore.InMemory</PackageId>
 		<Description>InMemory provider for FluentHelper.EntityFrameworkCore</Description>
+		<PackageProjectUrl>https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore</RepositoryUrl>
 		<PackageTags>EntityFrameworkCore,FluentHelper,InMemory</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>

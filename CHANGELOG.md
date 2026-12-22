@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [11.0.0] - Unreleased
+## [11.0.0] - 2026-12-22
 
 ### Breaking changes
 
@@ -141,6 +141,7 @@ All notable changes to this project are documented in this file.
 
 No release notes.
 
+[11.0.0]: https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/releases/tag/11.0.0
 [10.0.0]: https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/releases/tag/10.0.0
 [8.0.3]: https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/releases/tag/8.0.3
 [8.0.2]: https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore/releases/tag/8.0.2

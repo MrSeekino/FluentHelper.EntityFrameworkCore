@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>An helper for codefirst's EntityframeworkCore projects</Description>
+    <Description>A helper for code-first EntityFrameworkCore projects</Description>
     <PackageProjectUrl>https://github.com/MrSeekino/FluentHelper.EntityFrameworkCore</PackageProjectUrl>
     <PackageTags>EntityFrameworkCore,FluentHelper</PackageTags>
     <PackageId>FluentHelper.EntityFrameworkCore</PackageId>
